@@ -135,7 +135,7 @@ in
   '';
 
   home.activation.installMissingApps = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    ${pkgs.bash}/bin/bash ${config.home.homeDirectory}/Developer/personal/dotfiles/scripts/install-missing-apps.sh
+    ${pkgs.bash}/bin/bash ${../scripts/install-missing-apps.sh}
   '';
 
   programs = {
