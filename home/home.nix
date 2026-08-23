@@ -117,31 +117,25 @@ in
     done
 
     if [ ! -f "$TPL" ]; then
-      exit 0
-    fi
-
-    if [ -z "$OP_BIN" ]; then
+      :
+    elif [ -z "$OP_BIN" ]; then
       echo "home-manager: injectOpEnvFish: op not found; skipping $OUT" >&2
-      exit 0
-    fi
-
-    if [ -n "$DRY_RUN_CMD" ]; then
+    elif [ -n "$DRY_RUN_CMD" ]; then
       echo "home-manager: injectOpEnvFish: [dry-run] would op inject $TPL -> $OUT"
-      exit 0
+    else
+      tmp=$(mktemp "$HOME_DIR/.config/op/env.fish.tmp.XXXXXX")
+      if ! "$OP_BIN" inject --in-file "$TPL" --out-file "$tmp" 2>/dev/null; then
+        echo "home-manager: injectOpEnvFish: op inject failed; leaving any existing $OUT unchanged" >&2
+        rm -f "$tmp"
+      else
+        chmod 600 "$tmp"
+        mv -f "$tmp" "$OUT"
+      fi
     fi
-
-    tmp=$(mktemp "$HOME_DIR/.config/op/env.fish.tmp.XXXXXX")
-    if ! "$OP_BIN" inject --in-file "$TPL" --out-file "$tmp" 2>/dev/null; then
-      echo "home-manager: injectOpEnvFish: op inject failed; leaving any existing $OUT unchanged" >&2
-      rm -f "$tmp"
-      exit 0
-    fi
-    chmod 600 "$tmp"
-    mv -f "$tmp" "$OUT"
   '';
 
   home.activation.installMissingApps = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    ${pkgs.bash}/bin/bash ${config.home.homeDirectory}/Developer/personal/dotfiles/scripts/install-missing-apps.sh
+    ${pkgs.bash}/bin/bash ${../scripts/install-missing-apps.sh}
   '';
 
   programs = {
@@ -532,6 +526,11 @@ in
         set -g fish_color_param cyan
         set -g fish_color_error red
         set -g fish_color_normal normal
+
+        # Mise (user install at ~/.local/bin)
+        if test -x "$HOME/.local/bin/mise"
+          $HOME/.local/bin/mise activate fish | source
+        end
       '';
 
       # Custom fish functions
