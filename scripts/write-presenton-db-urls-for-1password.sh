@@ -48,4 +48,4 @@ mv "$tmp" "$OUTPUT"
 trap - EXIT
 chmod 600 "$OUTPUT" 2>/dev/null || true
 
-echo "Wrote $OUTPUT (mode 600). Create 1Password items, then: hmrs"
+echo "Wrote $OUTPUT (mode 600). Create 1Password items, then: drs"

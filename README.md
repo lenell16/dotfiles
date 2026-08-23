@@ -12,8 +12,6 @@ Declarative macOS system configuration for `ZoBookPro` (Apple Silicon).
 | Alias | Command |
 |-------|---------|
 | `drs` | `sudo darwin-rebuild switch --flake ~/Developer/personal/dotfiles` |
-| `hmrs` | `home-manager switch --flake ~/Developer/personal/dotfiles#alonzothomas` |
-| `nrs` | Full rebuild (both of the above) |
 | `nup` | `nix flake update` |
 | `nck` | `nix flake check` |
 | `nopt` | Optimize the Nix store |
@@ -24,7 +22,7 @@ Format Nix files with `nix fmt` (uses `nixfmt-rfc-style`).
 ## Repo structure
 
 ```
-flake.nix            # root flake: inputs, darwinConfigurations, homeConfigurations
+flake.nix            # root flake: inputs, darwinConfigurations
 darwin/darwin.nix    # system-level config: hostname, DNS, shells, launchd agents
 darwin/brew.nix      # Homebrew taps, brews, casks
 darwin/system-defaults.nix  # macOS preference knobs

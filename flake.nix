@@ -65,8 +65,6 @@
     }@inputs:
     let
       system = "aarch64-darwin";
-      username = "alonzothomas";
-      homeDirectory = "/Users/alonzothomas";
       
       # CENTRALIZED: Define nixpkgs config once
       nixpkgsConfig = {
@@ -150,21 +148,6 @@
             }
           ];
           specialArgs = { inherit inputs; };
-        };
-      };
-      homeConfigurations = {
-        "${username}" = home-manager.lib.homeManagerConfiguration {
-          # Use the same centralized nixpkgs
-          pkgs = mkPkgs system;
-          modules = [
-            ./home/home.nix
-            {
-              home = {
-                inherit username homeDirectory;
-              };
-            }
-          ];
-          extraSpecialArgs = { inherit inputs system; };
         };
       };
     };
