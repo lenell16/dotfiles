@@ -532,6 +532,11 @@ in
         set -g fish_color_param cyan
         set -g fish_color_error red
         set -g fish_color_normal normal
+
+        # Mise (user install at ~/.local/bin)
+        if test -x "$HOME/.local/bin/mise"
+          $HOME/.local/bin/mise activate fish | source
+        end
       '';
 
       # Custom fish functions
