@@ -14,7 +14,6 @@ let
   # Nix rebuild commands
   nixConfigDir = "~/Developer/personal/dotfiles";
   darwinRebuild = "sudo darwin-rebuild switch --flake ${nixConfigDir}";
-  hmSwitch = "home-manager switch --flake ${nixConfigDir}#alonzothomas";
   nixFlakeUpdate = "pushd ${nixConfigDir} && nix flake update && popd";
   nixSystemCheck = "nix flake check ${nixConfigDir}";
 in
@@ -41,9 +40,7 @@ in
       la = "${exa} -la";
 
       # Nix system management - rebuild commands
-      drs = "${darwinRebuild}"; # Darwin rebuild switch
-      hmrs = "${hmSwitch}"; # Home-manager rebuild switch
-      nrs = "${darwinRebuild} && ${hmSwitch}"; # Full system rebuild (darwin + home-manager)
+      drs = "${darwinRebuild}"; # Darwin rebuild switch (applies nix-darwin + home-manager)
 
       # Nix system management - updates
       nup = "${nixFlakeUpdate}"; # Update flake dependencies
@@ -131,7 +128,6 @@ in
       # Quick system management
       nsu = "${nixFlakeUpdate} && ${darwinRebuild}"; # Update and rebuild in one go
       drb = "${darwinRebuild}"; # Shorter darwin rebuild
-      hms = "${hmSwitch}"; # Shorter home-manager switch
 
       # Package management
       nq = "nix-store --query";
