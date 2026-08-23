@@ -117,27 +117,21 @@ in
     done
 
     if [ ! -f "$TPL" ]; then
-      exit 0
-    fi
-
-    if [ -z "$OP_BIN" ]; then
+      :
+    elif [ -z "$OP_BIN" ]; then
       echo "home-manager: injectOpEnvFish: op not found; skipping $OUT" >&2
-      exit 0
-    fi
-
-    if [ -n "$DRY_RUN_CMD" ]; then
+    elif [ -n "$DRY_RUN_CMD" ]; then
       echo "home-manager: injectOpEnvFish: [dry-run] would op inject $TPL -> $OUT"
-      exit 0
+    else
+      tmp=$(mktemp "$HOME_DIR/.config/op/env.fish.tmp.XXXXXX")
+      if ! "$OP_BIN" inject --in-file "$TPL" --out-file "$tmp" 2>/dev/null; then
+        echo "home-manager: injectOpEnvFish: op inject failed; leaving any existing $OUT unchanged" >&2
+        rm -f "$tmp"
+      else
+        chmod 600 "$tmp"
+        mv -f "$tmp" "$OUT"
+      fi
     fi
-
-    tmp=$(mktemp "$HOME_DIR/.config/op/env.fish.tmp.XXXXXX")
-    if ! "$OP_BIN" inject --in-file "$TPL" --out-file "$tmp" 2>/dev/null; then
-      echo "home-manager: injectOpEnvFish: op inject failed; leaving any existing $OUT unchanged" >&2
-      rm -f "$tmp"
-      exit 0
-    fi
-    chmod 600 "$tmp"
-    mv -f "$tmp" "$OUT"
   '';
 
   home.activation.installMissingApps = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
