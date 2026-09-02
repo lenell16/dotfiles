@@ -10,7 +10,7 @@ Declarative macOS system configuration for `ZoBookPro` (Apple Silicon). Uses **n
 
 | Command | What it does |
 |---------|-------------|
-| `drs` | `sudo darwin-rebuild switch --flake ~/Developer/personal/dotfiles` — rebuilds system (nix-darwin + home-manager) |
+| `drs` | `sudo darwin-rebuild switch --flake ~/developer/repos/github.com/lenell16/dotfiles/dotfiles-human` — rebuilds system (nix-darwin + home-manager) |
 | `nup` | `nix flake update` — updates all flake inputs |
 | `nck` | `nix flake check` — validates the flake |
 | `nopt` | Optimizes the Nix store |
