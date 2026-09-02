@@ -87,7 +87,7 @@ in
     ];
   };
 
-  environment.darwinConfig = "$HOME/Developer/personal/dotfiles";
+  environment.darwinConfig = "$HOME/developer/repos/github.com/lenell16/dotfiles/dotfiles-human";
 
   nix.enable = false;
 

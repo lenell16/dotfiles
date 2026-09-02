@@ -12,7 +12,7 @@ let
   git = "${pkgs.git}/bin/git";
 
   # Nix rebuild commands
-  nixConfigDir = "~/Developer/personal/dotfiles";
+  nixConfigDir = "~/developer/repos/github.com/lenell16/dotfiles/dotfiles-human";
   darwinRebuild = "sudo darwin-rebuild switch --flake ${nixConfigDir}";
   nixFlakeUpdate = "pushd ${nixConfigDir} && nix flake update && popd";
   nixSystemCheck = "nix flake check ${nixConfigDir}";

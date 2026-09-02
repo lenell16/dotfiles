@@ -11,7 +11,7 @@ Declarative macOS system configuration for `ZoBookPro` (Apple Silicon).
 
 | Alias | Command |
 |-------|---------|
-| `drs` | `sudo darwin-rebuild switch --flake ~/Developer/personal/dotfiles` |
+| `drs` | `sudo darwin-rebuild switch --flake ~/developer/repos/github.com/lenell16/dotfiles/dotfiles-human` |
 | `nup` | `nix flake update` |
 | `nck` | `nix flake check` |
 | `nopt` | Optimize the Nix store |
