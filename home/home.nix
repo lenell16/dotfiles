@@ -309,6 +309,23 @@ in
           dshow = "-c diff.external=difft show --ext-diff";
           ddiff = "-c diff.external=difft diff";
         };
+
+        # Origin HTTPS auth (same shape as programs.gh for github.com).
+        # origin auth setup-git cannot write HM-managed ~/.config/git/config.
+        credential = {
+          "https://origin.cursor.com" = {
+            helper = [
+              ""
+              "!${config.home.homeDirectory}/.local/bin/origin credential-helper"
+            ];
+          };
+          "https://origin.cursor.com/git" = {
+            helper = [
+              ""
+              "!${config.home.homeDirectory}/.local/bin/origin credential-helper"
+            ];
+          };
+        };
       };
 
       # Git conditional includes for different profiles
