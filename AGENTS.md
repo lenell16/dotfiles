@@ -47,10 +47,9 @@ nix develop
 
 **1Password as SSH agent and secrets vault.** SSH keys live in 1Password; the Unix socket is symlinked to `~/.ssh/1password/agent.sock` (avoids path-with-spaces issue). API keys are fetched from 1Password vault with a 24h local file cache via the `load_op_key` fish function.
 
-**Dual GitHub identities.** Git uses conditional includes to switch identities:
-- `~/Developer/personal/**` → `lenell16` / Gmail
-- `~/Developer/tribble/**` → work identity
-SSH routing uses host aliases `github.com-personal` and `github.com-work`.
+**Dual GitHub identities.** Git defaults to `lenell16` / Gmail and uses conditional
+includes to select the work identity for `alonzotribble` and `tribble-ai` remotes.
+SSH routing retains `github.com-personal` and `github.com-work` aliases for legacy remotes.
 
 **Ghostty is split.** Installed via Homebrew cask (works); `programs.ghostty` in home-manager is disabled due to build issues. Configure Ghostty settings through the cask, not home-manager.
 
