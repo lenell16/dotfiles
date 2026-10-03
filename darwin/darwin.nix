@@ -65,14 +65,7 @@ in
 
   # System packages (available to all users)
   environment.systemPackages = with pkgs; [
-    # System tools
     home-manager # Home manager CLI
-
-    # Terminal & CLI tools (1Password provided via programs._1password)
-
-    # Network utilities
-    ngrok # Tunnel local servers
-    pkgs-pinned.transmission_4 # Torrent client (pinned for cache hit)
   ];
 
   # Global environment variables and profile configuration
