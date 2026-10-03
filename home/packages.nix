@@ -48,7 +48,6 @@ in
     starship # Cross-shell prompt (used by fish integration)
 
     # Media
-    iina # Media player
     yt-dlp # YouTube downloader
 
     # black           # Python formatter
