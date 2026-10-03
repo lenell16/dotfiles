@@ -12,10 +12,6 @@
     taps = [
       "ahmedelgabri/tap"
       "atlassian/homebrew-acli"
-      {
-        name = "chmouel/lazyworktree";
-        clone_target = "https://github.com/chmouel/lazyworktree";
-      }
       "danvergara/tools"
       "docker/tap"
       "guria/tap"
@@ -47,10 +43,7 @@
 
     brews = [
       # CLI tools
-      # "ahmedelgabri/tap/git-wt" # Git worktree CLI
-      # "satococoa/tap/git-worktreeinclude" # Include shared attributes across worktrees
       "atlassian/homebrew-acli/acli" # Atlassian CLI
-      "mikker/tap/fut" # FIFA Ultimate Team CLI
       "mole" # Mac cleaning and optimization tool
       # "node@20"             # Node.js version 20 (now managed via Nix)
       "openssl@3" # SSL library
@@ -83,7 +76,7 @@
       "macusb" # Bootable USB installer creator
       "macpacker" # Archive manager
       "lab421/tap/forel" # Forel
-      # "block-goose"                # Ad blocker
+      # Ad blocker
       "marta" # File manager
       "soundsource" # Audio control
       "workman" # Keyboard layout
@@ -93,8 +86,6 @@
       "guria/tap/nehir" # Nehir
 
       # Terminal & Development
-      "devtunnel" # Microsoft DevTunnel for secure tunneling
-      "chmouel/lazyworktree/lazyworktree" # TUI for managing Git worktrees
       "ghostty" # Terminal emulator
       "orbstack" # Docker & Linux VM runtime
       "docker/tap/sbx" # Docker Sandboxes CLI
@@ -109,24 +100,14 @@
       # "cursor"                     # AI-powered code editor
       "zed" # Modern code editor
 
-      # Browsers & Internet
-      # "arc" # Browser
-      # "firefox" # Browser
       "google-chrome" # Browser
-
-      # "zen" # Browser
 
       # Productivity
       "chatgpt" # AI assistant
       "chatwise" # Chat client
       # "claude" # AI assistant
-      "adobe-acrobat-reader" # PDF reader
-      # "fantastical" # Calendar app
       # "kap" # Screen recorder
-      # "repo-prompt" # Git repository prompt utility
       "slack" # Team communication
-      "zoom" # Video conferencing
-
       # Media & Entertainment
       "nvidia-geforce-now" # Game streaming
       "calibre" # E-book management
@@ -159,17 +140,4 @@
     #   "TestFlight" = 899247664;
     # };
   };
-
-  # git-wt moved from tap ahmedelgabri/git-wt to ahmedelgabri/tap; a leftover tap or lock breaks upgrades.
-  system.activationScripts.extraActivation.text = lib.mkAfter ''
-    hb_prefix="${config.homebrew.prefix}"
-    hb_user="${config.homebrew.user}"
-    if [ -x "$hb_prefix/bin/brew" ]; then
-      if sudo --user="$hb_user" --set-home "$hb_prefix/bin/brew" tap 2>/dev/null | grep -qx 'ahmedelgabri/git-wt'; then
-        echo "Removing stale Homebrew tap ahmedelgabri/git-wt (migrated to ahmedelgabri/tap)..."
-        sudo --user="$hb_user" --set-home "$hb_prefix/bin/brew" untap ahmedelgabri/git-wt || true
-      fi
-      rm -f "$hb_prefix/var/homebrew/locks/git-wt.formula.lock" 2>/dev/null || true
-    fi
-  '';
 }

@@ -199,17 +199,6 @@ in
       };
     };
 
-    # File managers
-    nnn = {
-      enable = true; # Terminal file manager
-      bookmarks = {
-        d = "~/Documents";
-        D = "~/Downloads";
-        p = "~/Developer/personal";
-        w = "~/Developer/work";
-      };
-    };
-
     # Text editors
     helix = {
       enable = true; # Modern editor
@@ -229,31 +218,6 @@ in
     # Terminal emulator
     ghostty = {
       enable = false; # Disabled due to build issues - using Homebrew version instead
-      # settings = {
-      #   shell = "fish";
-      #   font-family = "JetBrainsMono Nerd Font";
-      #   font-size = 12;
-      #   background = "#1e1e2e";
-      #   foreground = "#cdd6f4";
-      #   cursor = "#f5e0dc";
-      #   selection = "#585b70";
-      #   color0 = "#45475a"; # black
-      #   color1 = "#f38ba8"; # red
-      #   color2 = "#a6e3a1"; # green
-      #   color3 = "#f9e2af"; # yellow
-      #   color4 = "#89b4fa"; # blue
-      #   color5 = "#f5c2e7"; # magenta
-      #   color6 = "#94e2d5"; # cyan
-      #   color7 = "#bac2de"; # white
-      #   color8 = "#585b70"; # bright black
-      #   color9 = "#f38ba8"; # bright red
-      #   color10 = "#a6e3a1"; # bright green
-      #   color11 = "#f9e2af"; # bright yellow
-      #   color12 = "#89b4fa"; # bright blue
-      #   color13 = "#f5c2e7"; # bright magenta
-      #   color14 = "#94e2d5"; # bright cyan
-      #   color15 = "#a6adc8"; # bright white
-      # };
     };
 
     # Git UI
@@ -410,14 +374,6 @@ in
           user = "git";
           identitiesOnly = true;
           identityFile = [ sshKeyAlonzotribble ];
-        };
-        # Forgejo remotes should use the managed host alias: git@forgejo:owner/repo.git.
-        "forgejo" = {
-          hostname = "umbrel.local";
-          port = 2223;
-          user = "git";
-          identitiesOnly = true;
-          identityFile = [ sshKeyForgejo ];
         };
 
         # Airbyte prod VM tunnel
@@ -621,17 +577,17 @@ in
           if test "$refresh" = "true"
             # Try to read the key, sign in if needed
             set -l key (op read $op_path 2>/dev/null)
-            
+
             if test $status -ne 0
               eval (op signin 2>/dev/null)
               set key (op read $op_path 2>/dev/null)
-              
+
               if test $status -ne 0
                 echo "Error: Failed to authenticate with 1Password for $env_var" >&2
                 return 1
               end
             end
-            
+
             # Save to cache if successful
             if test -n "$key"
               echo -n $key > $cache_file

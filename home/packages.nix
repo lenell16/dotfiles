@@ -25,7 +25,6 @@ in
     nixfmt-rfc-style # RFC 166 compliant Nix formatter
 
     # Cloud & DevOps
-    atlas # Database schema migration tool
     (azure-cli.withExtensions [
       azure-cli-extensions.application-insights
       azure-cli-extensions.azure-devops
@@ -52,35 +51,11 @@ in
     iina # Media player
     yt-dlp # YouTube downloader
 
-
-
-    # Commented out packages (kept for reference)
-    # asdf-vm
-    # ghostty
-
-    # Other commented packages below are alternatives or tools you might want in the future
-    # google-cloud-sdk.withExtraComponents ([
-    #   google-cloud-sdk.components.gke-gcloud-auth-plugin
-    # ])
-    # crystal         # Programming language
-    # gobang          # Database tool
-    # ant             # Build tool
     # black           # Python formatter
     # cargo           # Rust package manager
     # cloudflared     # Cloudflare tunnels
-    # cocoapods       # iOS dependency manager
     deno # JavaScript runtime
     # ffmpeg          # Media processing
-    # fx              # JSON processor
-    # gitflow         # Git workflow
-    # gitkraken       # Git client
-    # google-cloud-sql-proxy # GCP SQL proxy
-    # gradle          # Build tool
-    # httpie          # HTTP client
-    # kubectx         # Kubernetes context switcher
-    # lucky-cli       # Crystal web framework
-    # miller          # CSV processor
-    # mongodb         # NoSQL database
     pnpm # Package manager (nodePackages.* removed from nixpkgs)
     nodejs_20 # Node.js v20 LTS with npm
     # overmind        # Process manager
@@ -93,24 +68,7 @@ in
     fontconfig # Font configuration discovery
     libjpeg # JPEG support
     giflib # GIF support
-    # devenv          # Development environments
-    # ltex-ls         # Grammar checker
-    # marksman        # Markdown language server
-    # procs           # Process viewer
-    # rustc           # Rust compiler
-    # rustfmt         # Rust formatter
-    # sd              # Sed alternative
-    # selene          # Lua linter
-    # shellcheck      # Shell script linter
-    # shfmt           # Shell formatter
-    # streamlink      # Stream downloader
-    # stylua          # Lua formatter
-    # tree            # Directory listing tool
     # unison-ucm      # File sync
-    # vault           # Secret management
-    # viu             # Terminal image viewer
-    # watchman        # File watcher
-    # wget            # Network downloader
     # xplr            # File explorer
   ];
 }
