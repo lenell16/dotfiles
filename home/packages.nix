@@ -34,15 +34,11 @@ in
     infisical # Secrets management
 
     # Development tools
-    bun # JavaScript runtime
     grpc-tools # gRPC Node.js tools (includes protoc + plugins)
-    jira-cli-go # Jira CLI
     jdk21 # OpenJDK 21
     node-pre-gyp # Binary deployment tool for C++ addons
-    pyright # Python type checker
     turbo # Monorepo tool
     uv # Python package installer
-    jetbrains.datagrip # Database IDE
     postgresql_14 # PostgreSQL client tools (psql, pg_dump, etc.)
 
     # System utilities

@@ -17,6 +17,7 @@
         clone_target = "https://github.com/chmouel/lazyworktree";
       }
       "danvergara/tools"
+      "docker/tap"
       "guria/tap"
       "lab421/tap"
       "mikker/tap"
@@ -33,6 +34,7 @@
       tap "atlassian/homebrew-acli", trusted: true
       tap "chmouel/lazyworktree", trusted: true
       tap "danvergara/tools", trusted: true
+      tap "docker/tap", trusted: true
       tap "guria/tap", trusted: true
       tap "lab421/tap", trusted: true
       tap "mikker/tap", trusted: true
@@ -95,6 +97,7 @@
       "chmouel/lazyworktree/lazyworktree" # TUI for managing Git worktrees
       "ghostty" # Terminal emulator
       "orbstack" # Docker & Linux VM runtime
+      "docker/tap/sbx" # Docker Sandboxes CLI
       "gitkraken" # Git client
       "gitkraken-cli" # Git CLI client
       "localcan" # Local development with public URLs and .local domains
