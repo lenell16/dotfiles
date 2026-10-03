@@ -18,6 +18,7 @@
       }
       "danvergara/tools"
       "guria/tap"
+      "lab421/tap"
       "mikker/tap"
       "nikitabobko/tap"
       "satococoa/tap"
@@ -33,6 +34,7 @@
       tap "chmouel/lazyworktree", trusted: true
       tap "danvergara/tools", trusted: true
       tap "guria/tap", trusted: true
+      tap "lab421/tap", trusted: true
       tap "mikker/tap", trusted: true
       tap "nikitabobko/tap", trusted: true
       tap "satococoa/tap", trusted: true
@@ -76,6 +78,9 @@
 
       # System Utilities
       "balenaetcher" # USB image writer
+      "macusb" # Bootable USB installer creator
+      "macpacker" # Archive manager
+      "lab421/tap/forel" # Forel
       # "block-goose"                # Ad blocker
       "marta" # File manager
       "soundsource" # Audio control
