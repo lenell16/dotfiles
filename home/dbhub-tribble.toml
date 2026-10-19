@@ -101,3 +101,47 @@ name = "execute_sql"
 source = "tribble-staging-write"
 readonly = false
 max_rows = 100
+
+[[sources]]
+id = "tribble-test"
+description = "Tribble test (read-only)"
+type = "postgres"
+host = "tribble-test.postgres.database.azure.com"
+database = "postgres"
+user = "tribbledev"
+password = "${TRIBBLE_TEST_DB_PASSWORD}"
+sslmode = "require"
+port = 5432
+lazy = true
+connection_timeout = 60
+query_timeout = 30
+
+[[tools]]
+name = "execute_sql"
+source = "tribble-test"
+readonly = true
+max_rows = 100
+
+[[tools]]
+name = "search_objects"
+source = "tribble-test"
+
+[[sources]]
+id = "tribble-test-write"
+description = "Tribble test (write-capable)"
+type = "postgres"
+host = "tribble-test.postgres.database.azure.com"
+database = "postgres"
+user = "tribbledev"
+password = "${TRIBBLE_TEST_DB_PASSWORD}"
+sslmode = "require"
+port = 5432
+lazy = true
+connection_timeout = 60
+query_timeout = 30
+
+[[tools]]
+name = "execute_sql"
+source = "tribble-test-write"
+readonly = false
+max_rows = 100

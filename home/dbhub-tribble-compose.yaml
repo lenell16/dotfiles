@@ -23,6 +23,7 @@ services:
       DBHUB_LOG_LEVEL: info
       TRIBBLE_PROD_DB_PASSWORD: ${TRIBBLE_PROD_DB_PASSWORD:?Load the 1Password-backed prod database password}
       TRIBBLE_STAGING_DB_PASSWORD: ${TRIBBLE_STAGING_DB_PASSWORD:?Load the 1Password-backed staging database password}
+      TRIBBLE_TEST_DB_PASSWORD: ${TRIBBLE_TEST_DB_PASSWORD:?Load the 1Password-backed test database password}
     volumes:
       - ./dbhub-tribble.toml:/etc/dbhub/dbhub.toml:ro
       - ${TRIBBLE_TUNNEL_KEYS_DIR:-/Users/alonzothomas/Developer/tribble/tunnel-keys}/vm-prod-pg-tunnel_key.pem:/run/secrets/dbhub/vm-prod-pg-tunnel_key.pem:ro

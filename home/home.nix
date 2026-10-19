@@ -100,6 +100,15 @@ in
 
       # Global DBHub config — point any MCP client at: --config ~/.config/dbhub/dbhub.toml
       ".config/dbhub/dbhub.toml".source = ./dbhub.toml;
+
+      # Docker Sandboxes (`sbx setup ssh`) expects this exact marker block at the top of
+      # ~/.ssh/config; sbx owns the included file (Host *.sbx). Keeping it here means
+      # `sbx setup ssh` finds it already present instead of writing to the read-only symlink.
+      ".ssh/config".text = lib.mkBefore ''
+        # >>> Docker Sandboxes (managed: default) >>>
+        Include "${config.home.homeDirectory}/Library/Application Support/com.docker.sandboxes/sandboxes/ssh/config"
+        # <<< Docker Sandboxes (managed: default) <<<
+      '';
     };
   };
 
@@ -374,6 +383,18 @@ in
           user = "git";
           identitiesOnly = true;
           identityFile = [ sshKeyAlonzotribble ];
+        };
+
+        # Always-on dev services VM on Umbrel, reached over Tailscale. The control
+        # socket keeps `docker --context devbox` from opening a new SSH session per call.
+        "devbox" = {
+          hostname = "devbox";
+          user = "alonzothomas";
+          identitiesOnly = true;
+          identityFile = [ "~/.ssh/devbox" ];
+          controlMaster = "auto";
+          controlPath = "~/.ssh/cm-%r@%h:%p";
+          controlPersist = "10m";
         };
 
         # Airbyte prod VM tunnel
