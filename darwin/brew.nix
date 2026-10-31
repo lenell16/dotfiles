@@ -84,7 +84,6 @@
 
       # Productivity
       "chatgpt" # AI assistant
-      "chatwise" # Chat client
       # "claude" # AI assistant
       # "kap" # Screen recorder
       "slack" # Team communication
