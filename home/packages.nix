@@ -25,10 +25,10 @@ in
     nixfmt-rfc-style # RFC 166 compliant Nix formatter
 
     # Cloud & DevOps
-    (azure-cli.withExtensions [
-      azure-cli-extensions.application-insights
-      azure-cli-extensions.azure-devops
-    ]) # Azure command line
+    (pkgs-pinned.azure-cli.withExtensions [
+      pkgs-pinned.azure-cli-extensions.application-insights
+      pkgs-pinned.azure-cli-extensions.azure-devops
+    ]) # Pinned until the Fabric/invoke dependency conflict is fixed
     pkgs-pinned.azure-functions-core-tools # Azure Functions development (pinned for cache hit)
     infisical # Secrets management
 
@@ -38,7 +38,6 @@ in
     node-pre-gyp # Binary deployment tool for C++ addons
     turbo # Monorepo tool
     uv # Python package installer
-    postgresql_14 # PostgreSQL client tools (psql, pg_dump, etc.)
 
     # System utilities
     curl # Data transfer tool
@@ -52,11 +51,10 @@ in
 
     # black           # Python formatter
     # cargo           # Rust package manager
-    # cloudflared     # Cloudflare tunnels
-    deno # JavaScript runtime
+    # cloudflared     # Cloudflare tunnel
     # ffmpeg          # Media processing
     pnpm # Package manager (nodePackages.* removed from nixpkgs)
-    nodejs_20 # Node.js v20 LTS with npm
+    nodejs_24 # Node.js v24 LTS with npm
     # overmind        # Process manager
     pkg-config # Build tooling for native addons
     cairo # Graphics library required by node-canvas

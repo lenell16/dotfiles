@@ -169,11 +169,6 @@ in
     };
 
     # Terminal utilities
-
-    bottom = {
-      enable = true; # System monitor (like htop)
-    };
-
     broot = {
       enable = true; # Directory navigator
       enableFishIntegration = true;
@@ -206,32 +201,6 @@ in
         cmd_duration.disabled = true;
         gcloud.disabled = true;
       };
-    };
-
-    # Text editors
-    helix = {
-      enable = true; # Modern editor
-      settings = {
-        theme = "tokyonight_storm";
-      };
-    };
-
-    # Terminal multiplexer
-    tmux = {
-      enable = true; # Terminal session manager
-      clock24 = true;
-      historyLimit = 10000;
-      terminal = "screen-256color";
-    };
-
-    # Terminal emulator
-    ghostty = {
-      enable = false; # Disabled due to build issues - using Homebrew version instead
-    };
-
-    # Git UI
-    gitui = {
-      enable = true;
     };
 
     # Syntax-aware diff (home-manager: was programs.git.difftastic)
@@ -355,11 +324,6 @@ in
       ++ gitWorkRemoteIncludes;
     };
 
-    # Git UI tools
-    # gitui = {
-    #   enable = true; # Terminal UI for Git
-    # };
-
     # SSH configuration with 1Password integration
     ssh = {
       enable = true;
@@ -385,13 +349,15 @@ in
           identityFile = [ sshKeyAlonzotribble ];
         };
 
-        # Always-on dev services VM on Umbrel, reached over Tailscale. The control
-        # socket keeps `docker --context devbox` from opening a new SSH session per call.
+        # Always-on dev services VM on Umbrel. Tailscale SSH handles the login, so no
+        # key is offered (a break-glass key lives in 1Password, Dev - Work). The
+        # control socket keeps `docker --context devbox` from opening a new SSH
+        # session per call.
         "devbox" = {
           hostname = "devbox";
           user = "alonzothomas";
           identitiesOnly = true;
-          identityFile = [ "~/.ssh/devbox" ];
+          extraOptions.IdentityAgent = "none";
           controlMaster = "auto";
           controlPath = "~/.ssh/cm-%r@%h:%p";
           controlPersist = "10m";
@@ -752,96 +718,6 @@ in
       # Explicit until home.stateVersion >= 26.05 (defaults changed in HM)
       withRuby = true;
       withPython3 = true;
-    };
-
-    # Window Manager
-    aerospace = {
-      enable = true;
-      launchd.enable = false;
-      settings = {
-        start-at-login = false;
-        after-login-command = [ ];
-        after-startup-command = [
-          "layout tiles horizontal vertical"
-        ];
-
-        # Ghostty tab workaround: treat tabs as a single window instead of separate windows
-        on-window-detected = [
-          {
-            "if".app-id = "com.mitchellh.ghostty";
-            run = [ "layout tiling" ];
-          }
-        ];
-
-        enable-normalization-flatten-containers = true;
-        enable-normalization-opposite-orientation-for-nested-containers = true;
-        accordion-padding = 30;
-        default-root-container-layout = "tiles";
-        default-root-container-orientation = "horizontal";
-        on-focused-monitor-changed = [ "move-mouse monitor-lazy-center" ];
-        key-mapping.preset = "qwerty";
-
-        gaps = {
-          inner = {
-            horizontal = 10;
-            vertical = 10;
-          };
-          outer = {
-            left = 10;
-            bottom = 0;
-            top = 0;
-            right = 10;
-          };
-        };
-
-        workspace-to-monitor-force-assignment = {
-          "1" = "main";
-          "2" = "secondary";
-        };
-
-        mode = {
-          main.binding = {
-            "alt-slash" = "layout tiles horizontal vertical";
-            "alt-comma" = "layout accordion horizontal vertical";
-            "alt-shift-minus" = "resize smart -50";
-            "alt-shift-equal" = "resize smart +50";
-            "alt-1" = "workspace 1";
-            "alt-2" = "workspace 2";
-            "alt-shift-1" = "move-node-to-workspace 1";
-            "alt-shift-2" = "move-node-to-workspace 2";
-            "alt-tab" = "workspace-back-and-forth";
-            "alt-shift-tab" = "move-workspace-to-monitor --wrap-around next";
-            "alt-shift-semicolon" = [
-              "mode service"
-              "exec-and-forget /opt/homebrew/opt/borders/bin/borders active_color=0xffff6600 inactive_color=0x00000000 width=5"
-            ];
-          };
-          service.binding = {
-            esc = [
-              "exec-and-forget pkill -f borders"
-              "reload-config"
-              "mode main"
-            ];
-            r = [
-              "exec-and-forget pkill -f borders"
-              "flatten-workspace-tree"
-              "mode main"
-            ];
-            "n" = "focus --ignore-floating left";
-            "e" = "focus --ignore-floating down";
-            "o" = "focus --ignore-floating up";
-            "i" = "focus --ignore-floating right";
-            "alt-n" = "move left";
-            "alt-e" = "move down";
-            "alt-o" = "move up";
-            "alt-i" = "move right";
-            "cmd-alt-n" = [ "join-with left" ];
-            "cmd-alt-e" = [ "layout accordion vertical" ];
-            "cmd-alt-o" = [ "layout accordion vertical" ];
-            "cmd-alt-i" = [ "join-with right" ];
-          };
-        };
-      };
     };
 
   };

@@ -11,34 +11,20 @@
 
     taps = [
       "ahmedelgabri/tap"
+      "anomalyco/tap"
       "atlassian/homebrew-acli"
-      "danvergara/tools"
-      "docker/tap"
-      "guria/tap"
       "lab421/tap"
-      "mikker/tap"
-      "nikitabobko/tap"
-      "satococoa/tap"
       "supabase/tap"
-      "FelixKratz/formulae"
     ];
 
     # Homebrew 6+ requires explicit trust for third-party taps (see docs.brew.sh/Tap-Trust).
     # nix-darwin does not yet expose `trusted` on tap/brew/cask entries; extraConfig appends to the Brewfile.
     extraConfig = ''
       tap "ahmedelgabri/tap", trusted: true
+      tap "anomalyco/tap", trusted: true
       tap "atlassian/homebrew-acli", trusted: true
-      tap "chmouel/lazyworktree", trusted: true
-      tap "danvergara/tools", trusted: true
-      tap "docker/tap", trusted: true
-      tap "guria/tap", trusted: true
       tap "lab421/tap", trusted: true
-      tap "mikker/tap", trusted: true
-      tap "nikitabobko/tap", trusted: true
-      tap "satococoa/tap", trusted: true
       tap "supabase/tap", trusted: true
-      tap "FelixKratz/formulae", trusted: true
-      brew "ahmedelgabri/tap/git-wt", trusted: true
     '';
 
     brews = [
@@ -51,9 +37,6 @@
 
       # Database
       "supabase/tap/supabase" # Supabase CLI
-
-      # Window Management
-      "FelixKratz/formulae/borders" # JankyBorders - window borders for tiling WM
 
       # Graphics libraries (required by other tools and node-canvas)
       "freetype" # Font rendering library (for node-canvas)
@@ -83,20 +66,17 @@
       "yaak" # Terminal
       "conductor" # System management tool
       "thaw" # Menu bar manager (Thaw)
-      "guria/tap/nehir" # Nehir
-
       # Terminal & Development
-      "ghostty" # Terminal emulator
+      "anomalyco/tap/hex"
       "orbstack" # Docker & Linux VM runtime
-      "docker/tap/sbx" # Docker Sandboxes CLI
       "gitkraken" # Git client
       "gitkraken-cli" # Git CLI client
       "localcan" # Local development with public URLs and .local domains
+      "t3-code" # AI coding application
       # "opencode-desktop" # OpenCode desktop application
       # "ollama"                     # Local LLM runner
       # "visual-studio-code@insiders" # Code editor
       "visual-studio-code"
-      "warp" # Modern terminal emulator
       # "cursor"                     # AI-powered code editor
       "zed" # Modern code editor
 
