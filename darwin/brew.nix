@@ -14,6 +14,7 @@
       "anomalyco/tap"
       "atlassian/homebrew-acli"
       "lab421/tap"
+      "saffsanity/sill"
       "supabase/tap"
     ];
 
@@ -24,6 +25,7 @@
       tap "anomalyco/tap", trusted: true
       tap "atlassian/homebrew-acli", trusted: true
       tap "lab421/tap", trusted: true
+      tap "saffsanity/sill", trusted: true
       tap "supabase/tap", trusted: true
     '';
 
@@ -59,6 +61,7 @@
       "macusb" # Bootable USB installer creator
       "macpacker" # Archive manager
       "lab421/tap/forel" # Forel
+      "saffsanity/sill/sill" # Sill
       # Ad blocker
       "marta" # File manager
       "soundsource" # Audio control
