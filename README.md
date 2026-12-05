@@ -32,6 +32,33 @@ home/aliases.nix     # fish aliases, abbreviations, quick-edit shortcuts
 scripts/             # one-off scripts (e.g. 1Password URL sync)
 ```
 
+## Mise migration list
+
+This records the intended ownership for future migrations. The current package
+declarations are in [`home/packages.nix`](home/packages.nix) and
+[`darwin/brew.nix`](darwin/brew.nix).
+
+| Intended scope | Tools | Migration notes |
+| --- | --- | --- |
+| Global Mise defaults | Node.js 24, `pnpm`, `fd`, `ripgrep`, `yt-dlp` | Node and pnpm are convenience defaults. Repos can pin their own versions. Check Node's PATH precedence with Vite+ and `yt-dlp`'s FFmpeg dependency when moving them. |
+| Project dependencies | `turbo`, `grpc-tools`, `node-pre-gyp` | Declare in the project's `package.json` where directly needed. Check package scripts and native addon builds before dropping the global copies. |
+| Project Mise tools | Infisical, Azure Functions Core Tools (`func`), Azure CLI (`az`) | Declare in the repos that call them. DS9's `positronic-files` runs `func start`, and its Presenton scripts use `az`. Carry over `application-insights` or `azure-devops` where the workflow uses them. |
+| Omit from the default setup | Supabase CLI, Atlassian CLI (`acli`) | Remove their Brew formulas and unused tap/trust entries once any callers have a project-local install. Knowhere already calls `supabase` from a package script. Add `acli` to a project when a workflow calls for it. |
+| Remove candidate | JDK 21 | Commit `f3eb7d3` added it for general Java development. A search of local project manifests and scripts found no JDK consumer. The shell's `java` is Nix's Zulu 21, `JAVA_HOME` is unset, and macOS `java_home` finds no registered JDK. DataGrip ships its own runtime. Add `java` to a project's Mise config if a build needs it. |
+| Undecided | `uv` | Revisit separately. The current shell resolves the standalone copy in `~/.local/bin`. |
+
+On ZoBookPro, nix-darwin owns macOS settings and the Brew inventory, and Home
+Manager already activates Mise in fish. A tracked fragment under
+`~/.config/mise/conf.d/` can hold the portable CLI defaults. A project's
+`mise.toml` can override those versions, and its `package.json` can declare npm
+dependencies.
+
+On fresh fleet Macs, [Fleet Bootstrap](https://github.com/lenell16/fleet/blob/HEAD/docs/bootstrap.md)
+provisions host packages and apps and deploys global Mise tool fragments. Its
+macOS fragment already includes Node, `fd`, `ripgrep`, and `yt-dlp`. Bootstrap
+guards against running on ZoBookPro because its `brew:` packages would share the
+prefix that nix-darwin cleans during `drs`.
+
 ## Local DBHub
 
 OrbStack runs the local DBHub HTTP service from the files beside
