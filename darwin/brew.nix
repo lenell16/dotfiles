@@ -4,18 +4,18 @@
     enable = true;
     onActivation = {
       autoUpdate = false;
-      cleanup = "zap";
+      # "none", not "zap": mise bootstrap (dotfiles/bootstrap/mise.toml) also installs
+      # into /opt/homebrew, and zap would remove whatever this file doesn't list.
+      # Removing a line here no longer uninstalls it; do that by hand.
+      cleanup = "none";
       upgrade = true;
-      extraFlags = [ "--force-cleanup" ];
     };
 
     taps = [
       "ahmedelgabri/tap"
       "anomalyco/tap"
-      "atlassian/homebrew-acli"
       "lab421/tap"
       "saffsanity/sill"
-      "supabase/tap"
     ];
 
     # Homebrew 6+ requires explicit trust for third-party taps (see docs.brew.sh/Tap-Trust).
@@ -23,29 +23,22 @@
     extraConfig = ''
       tap "ahmedelgabri/tap", trusted: true
       tap "anomalyco/tap", trusted: true
-      tap "atlassian/homebrew-acli", trusted: true
       tap "lab421/tap", trusted: true
       tap "saffsanity/sill", trusted: true
-      tap "supabase/tap", trusted: true
     '';
 
     brews = [
       # CLI tools
-      "atlassian/homebrew-acli/acli" # Atlassian CLI
       "mole" # Mac cleaning and optimization tool
       # "node@20"             # Node.js version 20 (now managed via Nix)
       "openssl@3" # SSL library
       "mas" # Mac App Store CLI
-
-      # Database
-      "supabase/tap/supabase" # Supabase CLI
 
       # Graphics libraries (required by other tools and node-canvas)
       "freetype" # Font rendering library (for node-canvas)
       "jpeg" # JPEG image manipulation library
       "librsvg" # SVG rendering library
       "pkgconf" # Package compiler and linker metadata toolkit
-      "poppler" # PDF rendering library
 
       # "worktrunk" # Git worktree manager
       # "rtk" # CLI proxy to minimize LLM token consumption
@@ -59,7 +52,6 @@
       # System Utilities
       "balenaetcher" # USB image writer
       "macusb" # Bootable USB installer creator
-      "macpacker" # Archive manager
       "lab421/tap/forel" # Forel
       "saffsanity/sill/sill" # Sill
       # Ad blocker

@@ -1,0 +1,15 @@
+# ZoBookPro's Mise setup. It takes over from nix-darwin and Home Manager one
+# piece at a time; once Nix manages nothing, it becomes the basis for fleet's
+# personal-Mac layer.
+#
+# Apply from this folder:
+#   mise bootstrap --dry-run
+#   mise bootstrap
+#
+# nix-darwin's Homebrew cleanup is "none" (darwin/brew.nix), so the two can
+# share /opt/homebrew. Don't run `mise bootstrap packages prune` until
+# darwin/brew.nix declares nothing: it would uninstall everything listed there.
+
+[bootstrap.packages]
+"brew:poppler" = "latest"        # PDF tools (pdftoppm, pdfinfo)
+"brew-cask:macpacker" = "latest" # Archive manager
