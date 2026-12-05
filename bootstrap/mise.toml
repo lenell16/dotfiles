@@ -28,6 +28,9 @@ description = "Upgrade the packages in [bootstrap.packages]"
 run = "mise bootstrap packages upgrade"
 env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:{{env.PATH}}" }
 
+[bootstrap.hooks]
+post-packages = { description = "install the Workman keyboard layouts if missing", run = 'bash "{{config_root}}/scripts/install-workman.sh"' }
+
 [bootstrap.packages]
 # CLI tools
 "brew:mole" = "latest" # Mac cleaning and optimization tool
@@ -52,9 +55,8 @@ env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:
 "brew-cask:macpacker" = "latest"    # Archive manager
 "brew-cask:marta" = "latest"        # File manager
 "brew-cask:soundsource" = "latest"  # Audio control
-# Workman keyboard layout: the cask is gone from Homebrew (404 in its API), so
-# Mise can't install it. The installed copy is /Library/Keyboard
-# Layouts/Workman.bundle, from github.com/workman-layout/Workman (mac/).
+# Workman keyboard layout: the cask is gone from Homebrew, so the post-packages
+# hook below installs it from github.com/workman-layout/Workman instead.
 "brew-cask:yaak" = "latest"         # REST, GraphQL and gRPC client
 "brew-cask:conductor" = "latest"    # Parallel Claude Code agents
 "brew-cask:thaw" = "latest"         # Menu bar manager
