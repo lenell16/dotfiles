@@ -130,6 +130,6 @@ copies intact.
 
 ## Key principles
 
-- **Everything outside macOS settings is in `bootstrap/`.** Add Homebrew packages to `bootstrap/mise.toml`, CLIs to `bootstrap/tools.toml`, and configs as `[dotfiles]` links, then run `mise run apply`; don't `brew install` by hand.
+- **Everything is in `bootstrap/`.** Add Homebrew packages to `bootstrap/mise.toml`, CLIs to `bootstrap/tools.toml`, configs as `[dotfiles]` links and macOS preferences under `[bootstrap.settings.macos]`, then run `mise run apply`; don't `brew install` by hand.
 - **1Password as SSH agent and secrets vault.** SSH keys live in 1Password; API keys are fetched with a 24 h local file cache.
 - **Dual GitHub identities.** Conditional includes select the work identity by remote owner; SSH host aliases remain available for legacy remotes.
