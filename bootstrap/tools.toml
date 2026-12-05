@@ -5,11 +5,20 @@
 #
 # Lazy tools install the first time one of their commands runs, like fleet's
 # macos/tools.toml (`mise install --include-lazy` fetches them up front).
+# Ones that every new fish shell runs (fish/config.fish) stay eager.
 #
-# Still in Home Manager until step 4, because Home Manager writes their fish
-# setup and config: starship, zoxide, fzf, eza, yazi, neovim, gh, broot,
-# difftastic, direnv.
+# From Homebrew instead (mise.toml): eza (no macOS binaries), git, and 7-Zip's
+# 7zz for yazi's archive previews.
 [tools]
+starship = "latest"
+zoxide = "latest"
+fzf = "latest"
+broot = "latest"
+gh = "latest" # fish switches gh accounts on every cd; git's credential helper uses the shim
+yazi = { version = "latest", lazy = true }  # `y` cds to where yazi left off
+neovim = { version = "latest", lazy = true }
+difftastic = { version = "latest", lazy = true } # git's diff.external, through the shim
+
 node = { version = "24", lazy = true } # Vite+'s node (~/.vite-plus/bin) comes first on PATH
 pnpm = { version = "latest", lazy = true }
 fd = { version = "latest", lazy = true }

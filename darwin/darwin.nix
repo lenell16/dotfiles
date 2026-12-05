@@ -1,21 +1,8 @@
 {
-  inputs,
-  config,
   pkgs,
   lib,
   ...
 }:
-let
-  # Pinned nixpkgs for packages with cache issues
-  pkgs-pinned = import inputs.nixpkgs-pinned {
-    system = pkgs.stdenv.hostPlatform.system;
-    config = {
-      allowUnfree = true;
-      allowBroken = true;
-    };
-  };
-
-in
 
 {
   imports = [
@@ -63,9 +50,12 @@ in
     };
   };
 
-  # System packages (available to all users)
+  # Nix tooling, until Nix goes. Everything else is in bootstrap/ (mise).
   environment.systemPackages = with pkgs; [
-    home-manager # Home manager CLI
+    any-nix-shell # Use nix shell with fish
+    nixd # Nix language server
+    nixfmt # Nix formatter (RFC 166)
+    nixpkgs-fmt # Nix formatter
   ];
 
   # Global environment variables and profile configuration

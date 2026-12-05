@@ -4,20 +4,21 @@ Declarative macOS system configuration for `ZoBookPro` (Apple Silicon).
 
 ## Stack
 
-- **nix-darwin** + **home-manager** — primary config layer
-- **mise bootstrap** — Homebrew formulas and casks ([`bootstrap/mise.toml`](bootstrap/mise.toml)); taking over from Nix piece by piece
+- **mise bootstrap** ([`bootstrap/`](bootstrap/)) — Homebrew formulas and casks, CLIs, and the fish, git, SSH and other user configs. Apply with `mise run apply` from `bootstrap/` (or `mapply` anywhere).
+- **nix-darwin** — what's left: macOS settings, fonts, Touch ID sudo, DNS, hostname and the login shell. Goes in the last migration step.
 
 ## Quick start
 
 | Alias | Command |
 |-------|---------|
-| `drs` | `sudo darwin-rebuild switch --flake ~/Work/github.com/lenell16/dotfiles` |
+| `mapply` | `mise run apply` in `bootstrap/` (packages, tools, configs) |
+| `drs` | `sudo darwin-rebuild switch --flake ~/Work/github.com/lenell16/dotfiles` (nix-darwin) |
 | `nup` | `nix flake update` |
 | `nck` | `nix flake check` |
 | `nopt` | Optimize the Nix store |
 | `ngc` | Garbage collect + delete old generations |
 
-Format Nix files with `nix fmt` (uses `nixfmt-rfc-style`).
+Format Nix files with `nix fmt`.
 
 ## Repo structure
 
@@ -25,11 +26,15 @@ Format Nix files with `nix fmt` (uses `nixfmt-rfc-style`).
 flake.nix            # root flake: inputs, darwinConfigurations
 darwin/darwin.nix    # system-level config: hostname, DNS, shells, launchd agents
 darwin/brew.nix      # turns nix-darwin's Homebrew module off (packages are in bootstrap/)
-bootstrap/mise.toml  # mise bootstrap: Homebrew formulas and casks; `mise run apply`
 darwin/system-defaults.nix  # macOS preference knobs
-home/home.nix        # user environment: programs, shell, git, SSH
-home/packages.nix    # home.packages list
-home/aliases.nix     # fish aliases, abbreviations, quick-edit shortcuts
+bootstrap/mise.toml  # mise bootstrap: Homebrew packages, hooks, [dotfiles] links; `mise run apply`
+bootstrap/tools.toml # global Mise CLIs
+bootstrap/projects/  # tool configs linked into project folders (Tribble)
+bootstrap/fish/      # config.fish and functions/
+bootstrap/git/       # personal and work identities, gitalias, global ignore
+bootstrap/ssh/       # SSH hosts (~/.ssh/config.d/personal)
+bootstrap/scripts/   # bootstrap hooks: Workman, git/SSH includes, 1Password env
+home/                # DBHub configs (see Local DBHub)
 scripts/             # one-off scripts (e.g. 1Password URL sync)
 ```
 
@@ -44,21 +49,25 @@ Homebrew is done: every formula and cask is declared in
 [`bootstrap/mise.toml`](bootstrap/mise.toml), and nix-darwin no longer runs
 `brew bundle`.
 
-CLIs are done too, except the ones Home Manager configures:
+CLIs and user configs are done too:
 
-| Now in | Tools | Notes |
+| Now in | What | Notes |
 | --- | --- | --- |
-| [`bootstrap/tools.toml`](bootstrap/tools.toml), linked to `~/.config/mise/conf.d/personal.toml` | Node.js 24, `pnpm`, `fd`, `ripgrep`, `jq`, `lazygit`, `yt-dlp`, `ffmpeg`, `deno` | Global defaults; a repo's own `mise.toml` overrides them. Vite+'s `node` stays first on PATH. `yt-dlp` needs `ffmpeg` to merge formats and `deno` for YouTube's JS challenges (Nix's `yt-dlp` bundled both). Home Manager keeps the `lg` wrapper for lazygit. |
+| [`bootstrap/tools.toml`](bootstrap/tools.toml), linked to `~/.config/mise/conf.d/personal.toml` | Node.js 24, `pnpm`, `fd`, `ripgrep`, `jq`, `lazygit`, `yt-dlp`, `ffmpeg`, `deno`, starship, zoxide, fzf, broot, `gh`, yazi, neovim, difftastic | Global defaults; a repo's own `mise.toml` overrides them. In fish, Mise's `node` comes before Vite+'s. `yt-dlp` needs `ffmpeg` to merge formats and `deno` for YouTube's JS challenges (Nix's `yt-dlp` bundled both). |
 | [`bootstrap/projects/tribble-ai.toml`](bootstrap/projects/tribble-ai.toml), linked to `~/Developer/repos/github.com/tribble-ai/mise.toml` | Azure CLI (`az`), Azure Functions Core Tools (`func`), Infisical | Applies to every clone under that folder without adding a file to the team's repos. DS9 uses none of the `application-insights` or `azure-devops` extensions, so they're dropped. |
-| Homebrew ([`bootstrap/mise.toml`](bootstrap/mise.toml)) | cairo, pango, pixman, libpng, glib, fontconfig, giflib, pkgconf | Native libraries for node-canvas. `PKG_CONFIG_PATH` points at `/opt/homebrew`. |
+| Homebrew ([`bootstrap/mise.toml`](bootstrap/mise.toml)) | `git`, `eza`, `sevenzip`; cairo, pango, pixman, libpng, glib, fontconfig, giflib, pkgconf | eza has no macOS binaries for Mise; 7-Zip's `7zz` is for yazi's archive previews. The libraries are for node-canvas, and `PKG_CONFIG_PATH` points at `/opt/homebrew`. |
+| [`bootstrap/fish/`](bootstrap/fish/) | `config.fish`, functions (`y`, `lg`, `mcd`, `load_op_key`, `refresh_api_keys`, ...) | Linked into `~/.config/fish/`. Replaces Home Manager's generated config, aliases and abbreviations; `nhome`, `naliases`, `npackages`, `nbrew`, `nhlg` and the `nix-env` abbreviations are gone, and `nboot`, `ntools`, `nfish` and `mapply` are new. |
+| [`bootstrap/git/`](bootstrap/git/), [`bootstrap/ssh/`](bootstrap/ssh/) | Git identities, gitalias, global ignore; SSH hosts | `~/.config/git/config` and `~/.ssh/config` are plain files that `gh`, `origin`, Prized and Docker Sandboxes can edit; a hook makes them include `personal.gitconfig` and `config.d/personal`. |
+| [`bootstrap/starship.toml`](bootstrap/starship.toml), [`bootstrap/op/env.fish.tpl`](bootstrap/op/env.fish.tpl), `home/dbhub.toml` | Prompt, 1Password API key references, DBHub | `mise run apply` resolves the API keys into `~/.config/op/env.fish` (Home Manager's activation used to). |
+| Plain files | `~/.config/gh/config.yml`, `~/.config/broot/` | Their tools own them now. |
 | Project `package.json` | `turbo`, `grpc-tools`, `node-pre-gyp` | DS9 already declares `turbo` and `grpc-tools`; native addons bring `node-pre-gyp`. |
 | Project `mise.toml` | Supabase CLI | Knowhere pins it. |
-| Removed | JDK 21, Atlassian CLI (`acli`), Nix's `curl` | No project used JDK 21 (commit `f3eb7d3` added it for general Java development); add `java` to a project's Mise config if a build needs it. `curl` is macOS's own now. |
+| Removed | JDK 21, Atlassian CLI (`acli`), Nix's `curl`, direnv and nix-direnv, Neovim's Ruby and Python providers, man-db | No project used JDK 21 or an `.envrc`. `curl` and `man` are macOS's own. |
 | Unchanged | `uv` | The standalone copy in `~/.local/bin`, outside both Nix and Mise. |
-| Still Nix | starship, zoxide, fzf, eza, yazi, neovim, gh, broot, difftastic, direnv; `any-nix-shell`, `nixd`, `nixfmt`, `nixpkgs-fmt` | Home Manager writes the first group's fish setup and config, so they move with the configs (step 4). The Nix tooling goes when Nix does. |
+| nix-darwin | `any-nix-shell`, `nixd`, `nixfmt`, `nixpkgs-fmt`; fish as the login shell | Nix tooling stays while Nix does. |
 
-On ZoBookPro, nix-darwin still owns macOS settings, and Home Manager activates
-Mise in fish.
+Home Manager is out of the flake. nix-darwin still owns macOS settings, fonts,
+Touch ID sudo, DNS, the hostname and the login shell (step 5).
 
 On fresh fleet Macs, [Fleet Bootstrap](https://github.com/lenell16/fleet/blob/HEAD/docs/bootstrap.md)
 provisions host packages and apps and deploys global Mise tool fragments. Its
@@ -132,6 +141,6 @@ copies intact.
 
 ## Key principles
 
-- **Homebrew is declared in `bootstrap/mise.toml`.** Add packages there and run `mise run apply`; don't `brew install` by hand.
+- **Everything outside macOS settings is in `bootstrap/`.** Add Homebrew packages to `bootstrap/mise.toml`, CLIs to `bootstrap/tools.toml`, and configs as `[dotfiles]` links, then run `mise run apply`; don't `brew install` by hand.
 - **1Password as SSH agent and secrets vault.** SSH keys live in 1Password; API keys are fetched with a 24 h local file cache.
 - **Dual GitHub identities.** Conditional includes select the work identity by remote owner; SSH host aliases remain available for legacy remotes.

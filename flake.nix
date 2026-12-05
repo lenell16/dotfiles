@@ -1,53 +1,14 @@
 {
   description = "Alonzo's darwin system";
 
-  nixConfig = {
-    extra-substituters = [ "https://yazi.cachix.org" ];
-    extra-trusted-public-keys = [
-      "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
-    ];
-  };
+  # Only nix-darwin is left: macOS settings, fonts, Touch ID sudo, DNS and the
+  # login shell. Packages, CLIs and user configs are in bootstrap/ (mise).
 
   inputs = {
-    # Nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    # Nix-Darwin
     nix-darwin = {
       url = "github:lnl7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # HM-manager for dotfile/user management
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Neovim Nightly
-    neovim-overlay = {
-      url = "github:nix-community/neovim-nightly-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Unison
-    # unison.url = "github:ceedubs/unison-nix";
-    # Utils
-    flake-utils.url = "github:numtide/flake-utils";
-
-    # Yazi (upstream flake; replaces nixpkgs yazi via overlay)
-    yazi = {
-      url = "github:sxyazi/yazi";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # rose-pine-kitty = {
-    #   type = "github";
-    #   owner = "rose-pine";
-    #   repo = "kitty";
-    #   flake = false;
-    # };
-    gitalias = {
-      type = "github";
-      owner = "GitAlias";
-      repo = "gitalias";
-      flake = false;
     };
   };
 
@@ -55,15 +16,11 @@
     {
       self,
       nix-darwin,
-      flake-utils,
-      home-manager,
-      neovim-overlay,
       ...
     }@inputs:
     let
       system = "aarch64-darwin";
 
-      # CENTRALIZED: Define nixpkgs config once
       nixpkgsConfig = {
         allowUnsupportedSystem = true;
         allowUnfree = true;
@@ -72,21 +29,13 @@
         input-fonts.acceptLicense = true;
       };
 
-      # CENTRALIZED: Define overlays once
-      overlays = [
-        inputs.yazi.overlays.default
-        # inputs.neovim-overlay.overlays.default  # Temporarily disabled - incompatible with nixpkgs tree-sitter changes
-      ];
-
-      # Helper to create nixpkgs with consistent config
       mkPkgs =
         system:
         import inputs.nixpkgs {
-          inherit system overlays;
+          inherit system;
           config = nixpkgsConfig;
         };
 
-      # Helper for system-specific outputs (2025 best practice)
       forAllSystems =
         f:
         inputs.nixpkgs.lib.genAttrs [ system ] (
@@ -98,7 +47,7 @@
     in
     {
       # Formatter output for `nix fmt`
-      formatter = forAllSystems ({ pkgs }: pkgs.nixfmt-rfc-style);
+      formatter = forAllSystems ({ pkgs }: pkgs.nixfmt);
 
       # Development shell for `nix develop`
       devShells = forAllSystems (
@@ -106,7 +55,7 @@
         {
           default = pkgs.mkShell {
             nativeBuildInputs = with pkgs; [
-              nixfmt-rfc-style
+              nixfmt
               nix-tree
               nix-info
             ];
@@ -124,25 +73,11 @@
       darwinConfigurations = {
         "ZoBookPro" = nix-darwin.lib.darwinSystem {
           inherit system;
-          # Use centralized nixpkgs
           pkgs = mkPkgs system;
           modules = [
             ./darwin/darwin.nix
-            home-manager.darwinModules.home-manager
             {
-              # Use centralized config
-              nixpkgs = {
-                inherit overlays;
-                config = nixpkgsConfig;
-              };
-
-              home-manager = {
-                users.alonzothomas = import ./home/home.nix;
-                extraSpecialArgs = { inherit inputs system; };
-                useGlobalPkgs = true; # This ensures HM uses the same pkgs
-                useUserPackages = true;
-                backupFileExtension = "backup";
-              };
+              nixpkgs.config = nixpkgsConfig;
               users.users.alonzothomas.home = "/Users/alonzothomas";
             }
           ];

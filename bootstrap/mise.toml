@@ -30,12 +30,17 @@ env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:
 
 [bootstrap.hooks]
 post-packages = { description = "install the Workman keyboard layouts if missing", run = 'bash "{{config_root}}/scripts/install-workman.sh"' }
-# Mise won't use a config file it hasn't been told to trust, and can only trust
-# one that exists, so the very first run warns that it's untrusted.
-post-dotfiles = { description = "trust the Tribble folder's mise.toml", run = 'mise trust --quiet "$HOME/Developer/repos/github.com/tribble-ai/mise.toml"' }
+# Include the managed git and SSH files from the plain ~/.config/git/config and
+# ~/.ssh/config, trust the Tribble mise.toml, and fill in the 1Password API
+# keys for fish. Mise can only trust a file that exists, so the very first run
+# warns that the Tribble one is untrusted.
+post-dotfiles = { description = "include git and SSH config, trust Tribble's mise.toml, write API keys", run = 'bash "{{config_root}}/scripts/post-dotfiles.sh"' }
+
+# [dotfiles] are symlinks into this repo, so edits take effect without
+# re-applying. Files other tools also write to (~/.config/git/config,
+# ~/.ssh/config, gh's config.yml, broot's config) are left as plain files.
 
 # Global CLIs. A [tools] table in this file would only apply inside bootstrap/.
-# Symlinked, so edits to tools.toml take effect without re-applying.
 [dotfiles."~/.config/mise/conf.d/personal.toml"]
 source = "tools.toml"
 mode = "symlink"
@@ -45,10 +50,62 @@ mode = "symlink"
 source = "projects/tribble-ai.toml"
 mode = "symlink"
 
+# fish
+[dotfiles."~/.config/fish/config.fish"]
+source = "fish/config.fish"
+mode = "symlink"
+
+[dotfiles."~/.config/fish/functions"]
+source = "fish/functions"
+mode = "symlink-each"
+
+# git: included from ~/.config/git/config by the post-dotfiles hook
+[dotfiles."~/.config/git/personal.gitconfig"]
+source = "git/personal.gitconfig"
+mode = "symlink"
+
+[dotfiles."~/.config/git/work.gitconfig"]
+source = "git/work.gitconfig"
+mode = "symlink"
+
+[dotfiles."~/.config/git/gitalias.txt"]
+source = "git/gitalias.txt"
+mode = "symlink"
+
+[dotfiles."~/.config/git/ignore"]
+source = "git/ignore"
+mode = "symlink"
+
+# SSH hosts: included from ~/.ssh/config by the post-dotfiles hook
+[dotfiles."~/.ssh/config.d/personal"]
+source = "ssh/personal.conf"
+mode = "symlink"
+
+[dotfiles."~/.config/starship.toml"]
+source = "starship.toml"
+mode = "symlink"
+
+# 1Password references for fish's API keys
+[dotfiles."~/.config/op/env.fish.tpl"]
+source = "op/env.fish.tpl"
+mode = "symlink"
+
+# DBHub (see README's Local DBHub)
+[dotfiles."~/.config/dbhub/dbhub.toml"]
+source = "../home/dbhub.toml"
+mode = "symlink"
+
+# No "Last login" banner in new terminals
+[dotfiles."~/.hushlogin"]
+content = ""
+
 [bootstrap.packages]
 # CLI tools
 "brew:mole" = "latest" # Mac cleaning and optimization tool
 "brew:mas" = "latest"  # Mac App Store CLI
+"brew:git" = "latest"  # newer than Apple's; replaces Home Manager's
+"brew:eza" = "latest"  # ls replacement; publishes no macOS binaries for Mise
+"brew:sevenzip" = "latest" # 7zz, for yazi's archive previews (Nix's yazi had 7-Zip with RAR)
 
 # Native build libraries (node-canvas and other native addons). home.nix points
 # PKG_CONFIG_PATH at /opt/homebrew's pkgconfig dirs.
