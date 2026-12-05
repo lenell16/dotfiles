@@ -1,9 +1,5 @@
 # ZoBookPro's fish config. mise bootstrap links this to
 # ~/.config/fish/config.fish; functions live in functions/ beside it.
-#
-# It's config.fish rather than a conf.d file because nix-darwin's
-# /etc/fish/config.fish resets PATH, and it runs after conf.d. Once nix-darwin
-# is gone (step 5) this can move to conf.d like fleet's fleet.fish.
 
 # --- Every shell -------------------------------------------------------------
 
@@ -14,16 +10,13 @@ set -gx FZF_DEFAULT_OPTS '--height 40% --layout=reverse --border'
 # Homebrew's native libraries for builds such as node-canvas
 set -gx PKG_CONFIG_PATH /opt/homebrew/lib/pkgconfig /opt/homebrew/share/pkgconfig
 
-# In front of nix-darwin's PATH, in this order.
+# In front of the system PATH, in this order.
 fish_add_path --global --move --path /opt/homebrew/bin /opt/homebrew/sbin ~/.npm-global/bin ~/.local/bin
 
 # Ghostty terminal integration
 if test -n "$GHOSTTY_SHELL_INTEGRATION_XDG_DIR"
     source $GHOSTTY_SHELL_INTEGRATION_XDG_DIR/fish/vendor_conf.d/ghostty-shell-integration.fish
 end
-
-# Nix shell integration (until Nix goes)
-command -q any-nix-shell; and any-nix-shell fish --info-right | source
 
 # API keys from ~/.config/op/env.fish (written by `mise run apply` or
 # refresh_api_keys)
@@ -90,11 +83,6 @@ set -g fish_color_param cyan
 set -g fish_color_error red
 set -g fish_color_normal normal
 
-# nix-darwin's system profile (until Nix goes)
-if test -d /run/current-system/sw/bin; and not contains /run/current-system/sw/bin $PATH
-    set -gx PATH /run/current-system/sw/bin $PATH
-end
-
 # mise first, so the tools below come from it
 if test -x ~/.local/bin/mise
     ~/.local/bin/mise activate fish | source
@@ -116,8 +104,6 @@ abbr --add -- ns 'nix shell'
 abbr --add -- nd 'nix develop'
 abbr --add -- nq 'nix-store --query'
 abbr --add -- nse 'nix search nixpkgs'
-abbr --add -- drb 'sudo darwin-rebuild switch --flake ~/Work/github.com/lenell16/dotfiles'
-abbr --add -- nsu 'pushd ~/Work/github.com/lenell16/dotfiles && nix flake update && popd && sudo darwin-rebuild switch --flake ~/Work/github.com/lenell16/dotfiles'
 
 # Navigation
 alias .. 'cd ..'
@@ -156,24 +142,16 @@ alias config 'cd ~/Work/github.com/lenell16/dotfiles && $EDITOR'
 alias nboot '$EDITOR ~/Work/github.com/lenell16/dotfiles/bootstrap/mise.toml'
 alias ntools '$EDITOR ~/Work/github.com/lenell16/dotfiles/bootstrap/tools.toml'
 alias nfish '$EDITOR ~/Work/github.com/lenell16/dotfiles/bootstrap/fish/config.fish'
-alias ndarwin '$EDITOR ~/Work/github.com/lenell16/dotfiles/darwin/darwin.nix'
 alias npull 'pushd ~/Work/github.com/lenell16/dotfiles && git pull && popd'
 alias mapply 'mise -C ~/Work/github.com/lenell16/dotfiles/bootstrap run apply'
 
-# Nix (until Nix goes)
-alias drs 'sudo darwin-rebuild switch --flake ~/Work/github.com/lenell16/dotfiles'
-alias nup 'pushd ~/Work/github.com/lenell16/dotfiles && nix flake update && popd'
-alias nck 'nix flake check ~/Work/github.com/lenell16/dotfiles'
+# Nix (Determinate Nix, for nix shell / nix run; nothing system-wide)
 alias ngc 'nix-collect-garbage -d'
 alias ngco nix-collect-garbage
 alias ngcl 'nix-store --gc'
 alias nopt 'nix-store --optimize'
 alias nqr 'nix why-depends'
-alias nqr_sys 'nix-store --query --requisites /run/current-system | sort | uniq'
-alias nd_shell 'nix develop'
 alias nlk 'nix run nixpkgs#nix-tree'
-alias ngl 'nix profile history --profile /nix/var/nix/profiles/system'
-alias ngld 'sudo darwin-rebuild list-generations'
 
 # Airbyte tunnels
 alias airbyte-prod-up 'ssh -fN airbyte-prod && portless alias airbyte-prod 8100 && portless alias airbyte-prod-proxy 8101'

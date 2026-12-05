@@ -1,11 +1,10 @@
-# ZoBookPro's Mise setup. It takes over from nix-darwin and Home Manager one
-# piece at a time; once Nix manages nothing, it becomes the basis for fleet's
-# personal-Mac layer.
+# ZoBookPro's whole setup (it replaced nix-darwin and Home Manager in December
+# 2026), and the basis for fleet's personal-Mac layer.
 #
-# Apply from this folder:
+# Apply from this folder (or `mapply` from anywhere):
 #   mise run apply --dry-run
 #   mise run apply
-#   mise run upgrade          # replaces nix-darwin's upgrade-on-drs
+#   mise run upgrade          # upgrade the Homebrew packages
 #
 # Use the tasks rather than plain `mise bootstrap`: the casks from third-party
 # taps (Forel, Sill, Hex) need Ruby 3 to read their tap, and macOS only ships
@@ -14,9 +13,15 @@
 # Mise skips formulae and casks that Homebrew installed earlier, so moving an
 # entry here moves its declaration; the installed copy stays where it is.
 #
-# nix-darwin no longer manages Homebrew (darwin/brew.nix). Don't run
-# `mise bootstrap packages prune` until you've checked its dry run: it removes
-# every formula and cask this file doesn't list.
+# Don't run `mise bootstrap packages prune` until you've checked its dry run:
+# it removes every formula and cask this file doesn't list.
+#
+# If a tap cask fails with a GitHub 403, mise hit GitHub's anonymous API rate
+# limit; rerun with GITHUB_TOKEN=$(gh auth token).
+
+# [bootstrap.settings.macos] and [bootstrap.macos.firewall] need 2026.11.16;
+# older versions skip them with a warning.
+min_version = "2026.11.16"
 
 [tasks.apply]
 description = "mise bootstrap, with Ruby 3 available for third-party taps"
@@ -35,6 +40,102 @@ post-packages = { description = "install the Workman keyboard layouts if missing
 # keys for fish. Mise can only trust a file that exists, so the very first run
 # warns that the Tribble one is untrusted.
 post-dotfiles = { description = "include git and SSH config, trust Tribble's mise.toml, write API keys", run = 'bash "{{config_root}}/scripts/post-dotfiles.sh"' }
+# Hostname and Wi-Fi DNS, which Mise has no section for.
+post-defaults = { description = "set the hostname and Wi-Fi DNS", run = 'bash "{{config_root}}/scripts/system.sh"' }
+
+# --- Machine ----------------------------------------------------------------
+
+# fish from Homebrew as the login shell (Mise lists it in /etc/shells too).
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/fish"
+
+# Touch ID for sudo, also inside tmux and other terminal multiplexers
+# (pam_reattach, from Homebrew below). macOS's /etc/pam.d/sudo includes
+# sudo_local and leaves it alone on updates.
+[bootstrap.files."/etc/pam.d/sudo_local"]
+owner = "root"
+group = "wheel"
+mode = "0444"
+content = """
+auth       optional       /opt/homebrew/lib/pam/pam_reattach.so
+auth       sufficient     pam_tid.so
+"""
+
+[bootstrap.macos.firewall]
+state = "enabled"
+block_all = false
+allow_signed = true
+allow_signed_downloaded = true
+
+# --- macOS preferences --------------------------------------------------------
+# Dock and Finder pick up changes when they restart: killall Dock Finder.
+
+[bootstrap.settings.macos.dock]
+autohide = true
+orientation = "right"
+show_recents = true
+mru_spaces = false # don't rearrange Spaces by recent use
+
+[bootstrap.settings.macos.finder]
+show_all_files = true
+show_pathbar = true
+show_extensions_warning = false
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+"show-process-indicators" = true
+"static-only" = true    # only running apps in the Dock
+"wvous-tr-corner" = 1   # no hot corners top right
+"wvous-br-corner" = 1   # or bottom right
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+AppleShowAllExtensions = true
+_FXShowPosixPathInTitle = true # full path in window titles
+CreateDesktop = false          # no icons on the desktop
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+"com.apple.swipescrolldirection" = false # no natural scrolling
+AppleKeyboardUIMode = 3                  # full keyboard access
+AppleShowAllFiles = true
+NSNavPanelExpandedStateForSaveMode = true # save dialogs open expanded
+NSNavPanelExpandedStateForSaveMode2 = true
+# No smart quotes, dashes, periods, capitals or autocorrect
+NSAutomaticCapitalizationEnabled = false
+NSAutomaticDashSubstitutionEnabled = false
+NSAutomaticPeriodSubstitutionEnabled = false
+NSAutomaticQuoteSubstitutionEnabled = false
+NSAutomaticSpellingCorrectionEnabled = false
+
+# Two-finger right click, for built-in and Bluetooth trackpads
+[bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+TrackpadRightClick = true
+[bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+TrackpadRightClick = true
+
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
+location = "~/Pictures/Screenshots"
+"disable-shadow" = true
+
+# Login window (machine-wide): no guest account, no console login, no message
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.loginwindow"
+key = "GuestEnabled"
+scope = "system"
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.loginwindow"
+key = "DisableConsoleAccess"
+scope = "system"
+value = true
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.loginwindow"
+key = "LoginwindowText"
+scope = "system"
+value = ""
 
 # [dotfiles] are symlinks into this repo, so edits take effect without
 # re-applying. Files other tools also write to (~/.config/git/config,
@@ -106,6 +207,16 @@ content = ""
 "brew:git" = "latest"  # newer than Apple's; replaces Home Manager's
 "brew:eza" = "latest"  # ls replacement; publishes no macOS binaries for Mise
 "brew:sevenzip" = "latest" # 7zz, for yazi's archive previews (Nix's yazi had 7-Zip with RAR)
+"brew:fish" = "latest"     # the login shell ([bootstrap.user])
+"brew:pam-reattach" = "latest" # Touch ID sudo inside tmux (/etc/pam.d/sudo_local)
+
+# Fonts (were nix-darwin's fonts.packages)
+"brew-cask:font-fira-code" = "latest"
+"brew-cask:font-fira-mono" = "latest"
+"brew-cask:font-input" = "latest"
+"brew-cask:font-monaspace" = "latest"
+"brew-cask:font-fira-mono-nerd-font" = "latest"
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
 
 # Native build libraries (node-canvas and other native addons). home.nix points
 # PKG_CONFIG_PATH at /opt/homebrew's pkgconfig dirs.

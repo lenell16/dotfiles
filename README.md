@@ -4,52 +4,38 @@ Declarative macOS system configuration for `ZoBookPro` (Apple Silicon).
 
 ## Stack
 
-- **mise bootstrap** ([`bootstrap/`](bootstrap/)) — Homebrew formulas and casks, CLIs, and the fish, git, SSH and other user configs. Apply with `mise run apply` from `bootstrap/` (or `mapply` anywhere).
-- **nix-darwin** — what's left: macOS settings, fonts, Touch ID sudo, DNS, hostname and the login shell. Goes in the last migration step.
+- **mise bootstrap** ([`bootstrap/`](bootstrap/)) — everything: Homebrew formulas, casks and fonts, CLIs, the fish, git, SSH and other user configs, macOS preferences, the firewall, Touch ID sudo, hostname, DNS and the login shell. Apply with `mise run apply` from `bootstrap/` (or `mapply` anywhere). Needs mise 2026.11.16 or newer.
+- **Determinate Nix** — still installed for `nix shell` and `nix run`, but manages nothing. nix-darwin and Home Manager are gone.
 
 ## Quick start
 
 | Alias | Command |
 |-------|---------|
-| `mapply` | `mise run apply` in `bootstrap/` (packages, tools, configs) |
-| `drs` | `sudo darwin-rebuild switch --flake ~/Work/github.com/lenell16/dotfiles` (nix-darwin) |
-| `nup` | `nix flake update` |
-| `nck` | `nix flake check` |
-| `nopt` | Optimize the Nix store |
-| `ngc` | Garbage collect + delete old generations |
+| `mapply` | `mise run apply` in `bootstrap/` |
+| `ngc` | Nix garbage collect + delete old generations |
 
-Format Nix files with `nix fmt`.
+From `bootstrap/`: `mise run apply --dry-run` previews, `mise run upgrade` upgrades the Homebrew packages. If a third-party tap cask fails with a GitHub 403, rerun with `GITHUB_TOKEN=$(gh auth token)` (mise hit the anonymous API rate limit).
 
 ## Repo structure
 
 ```
-flake.nix            # root flake: inputs, darwinConfigurations
-darwin/darwin.nix    # system-level config: hostname, DNS, shells, launchd agents
-darwin/brew.nix      # turns nix-darwin's Homebrew module off (packages are in bootstrap/)
-darwin/system-defaults.nix  # macOS preference knobs
-bootstrap/mise.toml  # mise bootstrap: Homebrew packages, hooks, [dotfiles] links; `mise run apply`
+bootstrap/mise.toml  # the machine: Homebrew packages, hooks, [dotfiles] links, login shell, sudo_local, firewall, macOS preferences
 bootstrap/tools.toml # global Mise CLIs
 bootstrap/projects/  # tool configs linked into project folders (Tribble)
 bootstrap/fish/      # config.fish and functions/
 bootstrap/git/       # personal and work identities, gitalias, global ignore
 bootstrap/ssh/       # SSH hosts (~/.ssh/config.d/personal)
-bootstrap/scripts/   # bootstrap hooks: Workman, git/SSH includes, 1Password env
+bootstrap/scripts/   # bootstrap hooks: Workman, git/SSH includes, 1Password env, hostname and DNS
 home/                # DBHub configs (see Local DBHub)
 scripts/             # one-off scripts (e.g. 1Password URL sync)
 ```
 
 ## Mise migration list
 
-ZoBookPro is moving off Nix onto a Mise setup in [`bootstrap/`](bootstrap/), one
-piece at a time: Homebrew packages first, then CLIs, then configs, then system
-settings. Once Nix manages nothing, that setup becomes the basis for a fleet
-personal-Mac definition.
-
-Homebrew is done: every formula and cask is declared in
-[`bootstrap/mise.toml`](bootstrap/mise.toml), and nix-darwin no longer runs
-`brew bundle`.
-
-CLIs and user configs are done too:
+ZoBookPro moved off Nix onto the Mise setup in [`bootstrap/`](bootstrap/) in
+five steps (December 2026): Homebrew packages, then CLIs, then configs, then
+system settings, ending with nix-darwin uninstalled. That setup is now the basis
+for a fleet personal-Mac definition. Where everything went:
 
 | Now in | What | Notes |
 | --- | --- | --- |
@@ -64,16 +50,19 @@ CLIs and user configs are done too:
 | Project `mise.toml` | Supabase CLI | Knowhere pins it. |
 | Removed | JDK 21, Atlassian CLI (`acli`), Nix's `curl`, direnv and nix-direnv, Neovim's Ruby and Python providers, man-db | No project used JDK 21 or an `.envrc`. `curl` and `man` are macOS's own. |
 | Unchanged | `uv` | The standalone copy in `~/.local/bin`, outside both Nix and Mise. |
-| nix-darwin | `any-nix-shell`, `nixd`, `nixfmt`, `nixpkgs-fmt`; fish as the login shell | Nix tooling stays while Nix does. |
+| [`bootstrap/mise.toml`](bootstrap/mise.toml) | Login shell (Homebrew fish), Touch ID sudo (`/etc/pam.d/sudo_local` with Homebrew's `pam-reattach`), firewall, Dock, Finder, trackpad, keyboard, screenshot and login-window preferences, fonts (Fira Code, Fira Mono, Input, Monaspace, Fira Mono and JetBrains Mono Nerd Fonts) | `[bootstrap.user]`, `[bootstrap.files]`, `[bootstrap.macos.firewall]`, `[bootstrap.settings.macos]` and font casks. The Powerline font collection has no cask and was dropped. |
+| [`bootstrap/scripts/system.sh`](bootstrap/scripts/system.sh) | Hostname (`ZoBookPro`), Wi-Fi DNS (1.1.1.1, 8.8.8.8) | Mise has no section for these. |
+| Removed | nix-darwin, Home Manager, the flake; `any-nix-shell`, `nixd`, `nixfmt`, `nixpkgs-fmt`; nix-darwin's copy of `op` in `/usr/local/bin` | The flake is in git history (before this step's commit). Homebrew's `op` is the 1Password CLI. |
 
-Home Manager is out of the flake. nix-darwin still owns macOS settings, fonts,
-Touch ID sudo, DNS, the hostname and the login shell (step 5).
+`/etc/shells`, `/etc/zshrc`, `/etc/bashrc` and `/etc/zprofile` are macOS's own
+again, with Determinate Nix's hooks; `/nix/nix-installer repair hooks` puts
+those back after a macOS update.
 
 On fresh fleet Macs, [Fleet Bootstrap](https://github.com/lenell16/fleet/blob/HEAD/docs/bootstrap.md)
 provisions host packages and apps and deploys global Mise tool fragments. Its
 macOS fragment already includes Node, `fd`, `ripgrep`, and `yt-dlp`. Its macOS
-layer refuses to run on a nix-darwin host, so ZoBookPro uses its own setup in
-`bootstrap/` until Nix is gone.
+layer refused to run on a nix-darwin host; with nix-darwin gone, ZoBookPro's
+`bootstrap/` can become fleet's `mise.personal.toml` layer.
 
 ## Local DBHub
 
