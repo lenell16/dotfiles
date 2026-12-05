@@ -10,8 +10,9 @@ set -gx FZF_DEFAULT_OPTS '--height 40% --layout=reverse --border'
 # Homebrew's native libraries for builds such as node-canvas
 set -gx PKG_CONFIG_PATH /opt/homebrew/lib/pkgconfig /opt/homebrew/share/pkgconfig
 
-# In front of the system PATH, in this order.
-fish_add_path --global --move --path /opt/homebrew/bin /opt/homebrew/sbin ~/.npm-global/bin ~/.local/bin
+# In front of the system PATH, in this order. ~/.kiri/bin has Kiri's kiri and
+# docker commands (`kiri setup` puts them there).
+fish_add_path --global --move --path /opt/homebrew/bin /opt/homebrew/sbin ~/.kiri/bin ~/.npm-global/bin ~/.local/bin
 
 # Ghostty terminal integration
 if test -n "$GHOSTTY_SHELL_INTEGRATION_XDG_DIR"

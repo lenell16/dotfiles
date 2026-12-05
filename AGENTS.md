@@ -18,6 +18,7 @@ meant to become fleet's personal-Mac layer.
 | `mapply` | `mise run apply` in `bootstrap/`: packages, tools, `[dotfiles]` links, macOS settings, hooks |
 | `mise run apply --dry-run` | Preview it (from `bootstrap/`) |
 | `mise run upgrade` | Upgrade the Homebrew packages (from `bootstrap/`) |
+| `mise run prune --dry-run` | Preview removing formulas no longer declared; add `-m brew-cask` for casks (from `bootstrap/`) |
 | `ngc` | Nix garbage collect + delete old generations |
 
 Use the tasks, not plain `mise bootstrap`: they put Homebrew's Ruby 3 on PATH
@@ -35,7 +36,7 @@ API rate limit: rerun with `GITHUB_TOKEN=$(gh auth token)`.
 - `bootstrap/ssh/personal.conf` — SSH hosts (linked to `~/.ssh/config.d/personal`)
 - `bootstrap/starship.toml` — prompt (linked to `~/.config/starship.toml`)
 - `bootstrap/op/env.fish.tpl` — 1Password references for fish's API keys
-- `bootstrap/scripts/` — hooks: `install-workman.sh` and `install-openmono.sh` (post-packages), `post-dotfiles.sh` (git/SSH includes, Tribble trust, then `inject-op-env.sh`), `system.sh` (hostname, Wi-Fi DNS)
+- `bootstrap/scripts/` — hooks: `install-workman.sh`, `install-openmono.sh` and `link-docker.sh` (post-packages), `post-dotfiles.sh` (git/SSH includes, Tribble trust, then `inject-op-env.sh`), `system.sh` (hostname, Wi-Fi DNS)
 - `scripts/` — one-off helper that writes Presenton DB URLs for copying into 1Password (output goes to the git-ignored `secrets/`)
 
 ## Key decisions
@@ -43,7 +44,8 @@ API rate limit: rerun with `GITHUB_TOKEN=$(gh auth token)`.
 **Everything is declared in `bootstrap/`.** Never install Homebrew packages
 imperatively: declare them in `bootstrap/mise.toml` and run `mise run apply`.
 Removing a package from the config doesn't uninstall it; that takes
-`mise bootstrap packages prune`, and only after checking its dry run.
+`mise run prune`, and only after checking its dry run. Prune skips casks that
+were installed before mise managed them; those need `brew uninstall --cask`.
 
 **CLIs come from Mise.** Global CLIs are in `bootstrap/tools.toml`; Tribble's
 are in `bootstrap/projects/tribble-ai.toml`. git, eza, fish and 7-Zip come
@@ -57,6 +59,12 @@ not managed; `post-dotfiles.sh` only makes git and SSH include the managed parts
 **Things with no Homebrew cask are hooks.** The Workman keyboard layout and the
 OpenMono fonts are fetched from GitHub by post-packages hooks, pinned to a
 revision or release and skipped when already installed.
+
+**Docker is Kiri.** The Kiri cask provides the engine and the `docker` CLI.
+`link-docker.sh` links `/usr/local/bin/docker` into `Kiri.app` for every shell;
+fish also has `~/.kiri/bin` (from `kiri setup`) on PATH for the `kiri` command.
+The current Docker context is usually `devbox`; use `--context kiri` for local
+containers.
 
 **Determinate Nix stays, unmanaged.** Its daemon and shell hooks (`/etc/zshrc`,
 `/etc/bashrc`, `/etc/fish/conf.d/nix.fish`) come from the Determinate

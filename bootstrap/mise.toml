@@ -33,9 +33,19 @@ description = "Upgrade the packages in [bootstrap.packages]"
 run = "mise bootstrap packages upgrade"
 env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:{{env.PATH}}" }
 
+# Remove packages no longer declared. Formulas by default; pass -m brew-cask
+# for casks, and --dry-run first. Casks installed before mise managed them are
+# "owned by Homebrew" and skipped: remove those with brew uninstall --cask.
+[tasks.prune]
+description = "Remove packages no longer in [bootstrap.packages]"
+run = "mise bootstrap packages prune"
+env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:{{env.PATH}}" }
+
 [bootstrap.hooks]
 # Workman and OpenMono have no Homebrew casks, so these fetch them from GitHub.
-post-packages = { description = "install the Workman layouts and OpenMono fonts if missing", run = 'bash "{{config_root}}/scripts/install-workman.sh" && bash "{{config_root}}/scripts/install-openmono.sh"' }
+# link-docker.sh links /usr/local/bin/docker to Kiri's ([bootstrap.files]
+# can't make links).
+post-packages = { description = "install Workman and OpenMono if missing, link docker to Kiri", run = 'bash "{{config_root}}/scripts/install-workman.sh" && bash "{{config_root}}/scripts/install-openmono.sh" && bash "{{config_root}}/scripts/link-docker.sh"' }
 # Include the managed git and SSH files from the plain ~/.config/git/config and
 # ~/.ssh/config, trust the Tribble mise.toml, and fill in the 1Password API
 # keys for fish. Mise can only trust a file that exists, so the very first run
