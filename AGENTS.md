@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-Declarative macOS system configuration for `ZoBookPro` (Apple Silicon). Uses **nix-darwin** + **home-manager** as the primary config layer, with **Homebrew** as a secondary layer for GUI apps and packages with Hydra cache issues.
+Declarative macOS system configuration for `ZoBookPro` (Apple Silicon). Uses **nix-darwin** + **home-manager** as the primary config layer, with **mise bootstrap** managing Homebrew formulas and casks. The machine is migrating off Nix onto Mise piece by piece (see README's Mise migration list).
 
 ## Rebuild Commands
 
@@ -31,7 +31,8 @@ nix develop
 
 - `flake.nix` — root: inputs, `darwinConfigurations."ZoBookPro"`, shared `mkPkgs` helper
 - `darwin/darwin.nix` — system-level config: hostname, DNS, shells, launchd agents, fonts, sudo Touch ID
-- `darwin/brew.nix` — all Homebrew taps/brews/casks (declarative; `cleanup = "zap"` removes anything undeclared)
+- `darwin/brew.nix` — sets `homebrew.enable = false`; nix-darwin no longer runs `brew bundle`
+- `bootstrap/mise.toml` — mise bootstrap config: all Homebrew formulas and casks. Apply with `mise run apply` from `bootstrap/` (the task supplies Ruby 3 for third-party taps); `mise run upgrade` upgrades them
 - `darwin/system-defaults.nix` — macOS preference knobs (Dock, Finder, trackpad, screenshots, etc.)
 - `home/home.nix` — user environment: programs, shell, git, SSH, activation hooks
 - `home/packages.nix` — `home.packages` list (Nix-managed CLI/dev tools)
@@ -39,7 +40,7 @@ nix develop
 
 ## Key Architecture Decisions
 
-**Homebrew is declarative.** `cleanup = "zap"` means anything not listed in `brew.nix` is removed on rebuild. Never install Homebrew packages imperatively — declare them in `brew.nix`.
+**Homebrew is declared in `bootstrap/mise.toml`.** `drs` no longer installs, upgrades or removes Homebrew packages. Never install Homebrew packages imperatively — declare them in `bootstrap/mise.toml` and run `mise run apply`. Don't run `mise bootstrap packages prune` without checking its dry run first.
 
 **Pinned nixpkgs for binary cache.** `nixpkgs-pinned` (commit `8fb5010d...`) is used for `azure-functions-core-tools` and `transmission_4` to get binary cache hits. When adding packages that fail to build from source, consider pinning.
 
@@ -57,6 +58,6 @@ SSH routing retains `github.com-personal` and `github.com-work` aliases for lega
 
 - **Nix CLI tools** → `home/packages.nix`
 - **Nix programs with config** → `home/home.nix` under `programs.*`
-- **Homebrew GUI apps (casks)** → `darwin/brew.nix` under `casks`
-- **Homebrew CLI tools** → `darwin/brew.nix` under `brews`
+- **Homebrew GUI apps (casks)** → `bootstrap/mise.toml` as `"brew-cask:<name>"`
+- **Homebrew CLI tools** → `bootstrap/mise.toml` as `"brew:<name>"`
 - **System-level packages** → `darwin/darwin.nix` under `environment.systemPackages`

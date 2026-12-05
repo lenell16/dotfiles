@@ -3,13 +3,96 @@
 # personal-Mac layer.
 #
 # Apply from this folder:
-#   mise bootstrap --dry-run
-#   mise bootstrap
+#   mise run apply --dry-run
+#   mise run apply
+#   mise run upgrade          # replaces nix-darwin's upgrade-on-drs
 #
-# nix-darwin's Homebrew cleanup is "none" (darwin/brew.nix), so the two can
-# share /opt/homebrew. Don't run `mise bootstrap packages prune` until
-# darwin/brew.nix declares nothing: it would uninstall everything listed there.
+# Use the tasks rather than plain `mise bootstrap`: the casks from third-party
+# taps (Forel, Sill, Hex) need Ruby 3 to read their tap, and macOS only ships
+# 2.6. The tasks borrow the Ruby that Homebrew vendors for itself.
+#
+# Mise skips formulae and casks that Homebrew installed earlier, so moving an
+# entry here moves its declaration; the installed copy stays where it is.
+#
+# nix-darwin no longer manages Homebrew (darwin/brew.nix). Don't run
+# `mise bootstrap packages prune` until you've checked its dry run: it removes
+# every formula and cask this file doesn't list.
+
+[tasks.apply]
+description = "mise bootstrap, with Ruby 3 available for third-party taps"
+run = "mise bootstrap"
+env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:{{env.PATH}}" }
+
+[tasks.upgrade]
+description = "Upgrade the packages in [bootstrap.packages]"
+run = "mise bootstrap packages upgrade"
+env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:{{env.PATH}}" }
 
 [bootstrap.packages]
-"brew:poppler" = "latest"        # PDF tools (pdftoppm, pdfinfo)
-"brew-cask:macpacker" = "latest" # Archive manager
+# CLI tools
+"brew:mole" = "latest" # Mac cleaning and optimization tool
+"brew:mas" = "latest"  # Mac App Store CLI
+
+# Native build libraries (node-canvas and other native addons). darwin.nix adds
+# /opt/homebrew's pkgconfig dirs to PKG_CONFIG_PATH.
+"brew:openssl@3" = "latest"
+"brew:freetype" = "latest"
+"brew:jpeg" = "latest"
+"brew:librsvg" = "latest"
+"brew:pkgconf" = "latest"
+"brew:poppler" = "latest" # PDF tools (pdftoppm, pdfinfo)
+
+# Security
+"brew-cask:1password-cli" = "latest" # op at /opt/homebrew/bin/op; scripts look for it there
+"brew-cask:1kc-razer" = "latest"     # Razer keyboard configuration
+
+# System utilities
+"brew-cask:balenaetcher" = "latest" # USB image writer
+"brew-cask:macusb" = "latest"       # Bootable USB installer creator
+"brew-cask:macpacker" = "latest"    # Archive manager
+"brew-cask:marta" = "latest"        # File manager
+"brew-cask:soundsource" = "latest"  # Audio control
+# Workman keyboard layout: the cask is gone from Homebrew (404 in its API), so
+# Mise can't install it. The installed copy is /Library/Keyboard
+# Layouts/Workman.bundle, from github.com/workman-layout/Workman (mac/).
+"brew-cask:yaak" = "latest"         # REST, GraphQL and gRPC client
+"brew-cask:conductor" = "latest"    # Parallel Claude Code agents
+"brew-cask:thaw" = "latest"         # Menu bar manager
+
+# Third-party taps (need `mise run apply` for Ruby 3)
+"brew-cask:lab421/tap/forel" = "latest"     # Folder-watching file automation
+"brew-cask:saffsanity/sill/sill" = "latest" # Stream windows to iPhone/iPad
+"brew-cask:anomalyco/tap/hex" = "latest"    # Local voice dictation
+
+# Development
+"brew-cask:orbstack" = "latest"           # Docker & Linux VM runtime (also supplies the docker CLI)
+"brew-cask:gitkraken" = "latest"          # Git client
+"brew-cask:gitkraken-cli" = "latest"      # Git CLI client
+"brew-cask:localcan" = "latest"           # Public URLs and .local domains for local dev
+"brew-cask:t3-code" = "latest"            # AI coding application
+"brew-cask:visual-studio-code" = "latest"
+"brew-cask:zed" = "latest"                # Code editor
+"brew-cask:google-chrome" = "latest"      # Browser
+
+# Productivity
+"brew-cask:chatgpt" = "latest"
+"brew-cask:slack" = "latest"
+
+# Media & games
+"brew-cask:nvidia-geforce-now" = "latest" # Game streaming
+"brew-cask:calibre" = "latest"            # E-book management
+"brew-cask:ea" = "latest"                 # EA game launcher
+"brew-cask:steam" = "latest"
+
+# Previously listed in brew.nix but not installed, kept for reference:
+#   casks: opencode-desktop, ollama, visual-studio-code@insiders, cursor,
+#   claude, kap, mpv, runjs, altserver, android-studio,
+#   streamlink-twitch-gui, tableplus, hammerspoon, karabiner-elements, obsidian
+#   brews: worktrunk, rtk
+#
+# Mac App Store apps (not managed; brew.nix's masApps block was commented out):
+#   1Password for Safari (1569813296), Duplicate File Finder (1032755628),
+#   Elmedia Video Player (1044549675), Gemini 2 (1090488118),
+#   Hidden Bar (1452453066), Is This Seat Taken (6747814605),
+#   Reeder (6475002485), Steam Link (1246969117), Surfshark (1437809329),
+#   TestFlight (899247664)
