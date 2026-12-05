@@ -34,7 +34,8 @@ run = "mise bootstrap packages upgrade"
 env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:{{env.PATH}}" }
 
 [bootstrap.hooks]
-post-packages = { description = "install the Workman keyboard layouts if missing", run = 'bash "{{config_root}}/scripts/install-workman.sh"' }
+# Workman and OpenMono have no Homebrew casks, so these fetch them from GitHub.
+post-packages = { description = "install the Workman layouts and OpenMono fonts if missing", run = 'bash "{{config_root}}/scripts/install-workman.sh" && bash "{{config_root}}/scripts/install-openmono.sh"' }
 # Include the managed git and SSH files from the plain ~/.config/git/config and
 # ~/.ssh/config, trust the Tribble mise.toml, and fill in the 1Password API
 # keys for fish. Mise can only trust a file that exists, so the very first run
@@ -82,7 +83,7 @@ show_pathbar = true
 show_extensions_warning = false
 
 [bootstrap.settings.macos.trackpad]
-tap_to_click = true
+tap_to_click = false # click by pressing, not tapping
 
 [bootstrap.settings.macos.defaults."com.apple.dock"]
 "show-process-indicators" = true
@@ -169,10 +170,6 @@ mode = "symlink"
 source = "git/work.gitconfig"
 mode = "symlink"
 
-[dotfiles."~/.config/git/gitalias.txt"]
-source = "git/gitalias.txt"
-mode = "symlink"
-
 [dotfiles."~/.config/git/ignore"]
 source = "git/ignore"
 mode = "symlink"
@@ -191,11 +188,6 @@ mode = "symlink"
 source = "op/env.fish.tpl"
 mode = "symlink"
 
-# DBHub (see README's Local DBHub)
-[dotfiles."~/.config/dbhub/dbhub.toml"]
-source = "../home/dbhub.toml"
-mode = "symlink"
-
 # No "Last login" banner in new terminals
 [dotfiles."~/.hushlogin"]
 content = ""
@@ -210,13 +202,8 @@ content = ""
 "brew:fish" = "latest"     # the login shell ([bootstrap.user])
 "brew:pam-reattach" = "latest" # Touch ID sudo inside tmux (/etc/pam.d/sudo_local)
 
-# Fonts (were nix-darwin's fonts.packages)
-"brew-cask:font-fira-code" = "latest"
-"brew-cask:font-fira-mono" = "latest"
-"brew-cask:font-input" = "latest"
-"brew-cask:font-monaspace" = "latest"
-"brew-cask:font-fira-mono-nerd-font" = "latest"
-"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
+# Fonts: OpenMono and OpenMono Nerd have no cask yet, so the post-packages
+# hook installs them from github.com/anomalyco/openmono.
 
 # Native build libraries (node-canvas and other native addons). home.nix points
 # PKG_CONFIG_PATH at /opt/homebrew's pkgconfig dirs.
@@ -240,7 +227,6 @@ content = ""
 "brew-cask:1kc-razer" = "latest"     # Razer keyboard configuration
 
 # System utilities
-"brew-cask:balenaetcher" = "latest" # USB image writer
 "brew-cask:macusb" = "latest"       # Bootable USB installer creator
 "brew-cask:macpacker" = "latest"    # Archive manager
 "brew-cask:marta" = "latest"        # File manager
@@ -255,12 +241,11 @@ content = ""
 "brew-cask:lab421/tap/forel" = "latest"     # Folder-watching file automation
 "brew-cask:saffsanity/sill/sill" = "latest" # Stream windows to iPhone/iPad
 "brew-cask:anomalyco/tap/hex" = "latest"    # Local voice dictation
+"brew-cask:libracoder/kiri/kiri" = "latest" # Container runtime (Linux VM, docker CLI, Compose, buildx); updates itself
 
 # Development
-"brew-cask:orbstack" = "latest"           # Docker & Linux VM runtime (also supplies the docker CLI)
 "brew-cask:gitkraken" = "latest"          # Git client
 "brew-cask:gitkraken-cli" = "latest"      # Git CLI client
-"brew-cask:localcan" = "latest"           # Public URLs and .local domains for local dev
 "brew-cask:t3-code" = "latest"            # AI coding application
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:zed" = "latest"                # Code editor

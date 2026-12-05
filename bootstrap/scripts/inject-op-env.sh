@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Resolve the op:// references in ~/.config/op/env.fish.tpl into
-# ~/.config/op/env.fish, which fish sources at startup (load_api_keys). Runs as
-# a hook from bootstrap/mise.toml, so shells never call `op` themselves; the
-# refresh_api_keys fish function does the same on demand.
+# ~/.config/op/env.fish, which fish sources at startup (config.fish). Runs from
+# the post-dotfiles hook, so shells never call `op` themselves; the
+# refresh_api_keys fish function runs it on demand.
 #
-# Needs 1Password unlocked. When it isn't, the existing env.fish stays as is.
+# Needs 1Password unlocked. When it isn't, the existing env.fish stays as is
+# and the script exits 1.
 set -euo pipefail
 
 tpl="$HOME/.config/op/env.fish.tpl"
 out="$HOME/.config/op/env.fish"
 
-[ -f "$tpl" ] || exit 0
+if [ ! -f "$tpl" ]; then
+  echo "inject-op-env: missing $tpl" >&2
+  exit 1
+fi
 
 op_bin=""
 for candidate in /opt/homebrew/bin/op /usr/local/bin/op; do
@@ -20,8 +24,8 @@ for candidate in /opt/homebrew/bin/op /usr/local/bin/op; do
   fi
 done
 if [ -z "$op_bin" ]; then
-  echo "inject-op-env: op not found; leaving $out unchanged" >&2
-  exit 0
+  echo "inject-op-env: op not found (install 1password-cli); leaving $out unchanged" >&2
+  exit 1
 fi
 
 tmp=$(mktemp "$HOME/.config/op/env.fish.tmp.XXXXXX")
@@ -32,4 +36,5 @@ if "$op_bin" inject --in-file "$tpl" --out-file "$tmp" 2>/dev/null; then
 else
   rm -f "$tmp"
   echo "inject-op-env: op inject failed (1Password locked?); leaving $out unchanged" >&2
+  exit 1
 fi
