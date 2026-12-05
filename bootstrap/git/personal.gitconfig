@@ -1,0 +1,54 @@
+# ZoBookPro's git settings. mise bootstrap links this (with work.gitconfig,
+# gitalias.txt and ignore) into ~/.config/git/, and a hook adds
+# `[include] path = personal.gitconfig` to ~/.config/git/config. That file
+# stays a plain one that `gh auth setup-git` and other tools can write to.
+
+[user]
+	name = lenell16
+	email = lenell16@gmail.com
+
+[core]
+	# Git picks the SSH key per repo: personal by default, work.gitconfig below
+	# switches it for work remotes.
+	sshCommand = ssh -o IdentitiesOnly=yes -i ~/.ssh/Github
+
+[push]
+	autoSetupRemote = true
+[init]
+	defaultBranch = main
+[pull]
+	rebase = false
+[fetch]
+	prune = true
+
+# difftastic (from Mise; the shim path works for GUI git clients too)
+[diff]
+	external = $HOME/.local/share/mise/shims/difft --background=dark --color=always --display=inline
+	tool = difftastic
+[difftool]
+	prompt = false
+[difftool "difftastic"]
+	cmd = $HOME/.local/share/mise/shims/difft --background=dark --color=always --display=inline $LOCAL $REMOTE
+[alias]
+	dlog = -c diff.external=difft log --ext-diff
+	dshow = -c diff.external=difft show --ext-diff
+	ddiff = -c diff.external=difft diff
+
+# GitAlias (github.com/GitAlias/gitalias, rev 7653169), vendored unchanged
+[include]
+	path = gitalias.txt
+
+# Work identity and SSH key for any repo with a remote under the work GitHub
+# user or org
+[includeIf "hasconfig:remote.*.url:https://github.com/alonzotribble/**"]
+	path = work.gitconfig
+[includeIf "hasconfig:remote.*.url:git@github.com:alonzotribble/**"]
+	path = work.gitconfig
+[includeIf "hasconfig:remote.*.url:ssh://git@github.com/alonzotribble/**"]
+	path = work.gitconfig
+[includeIf "hasconfig:remote.*.url:https://github.com/tribble-ai/**"]
+	path = work.gitconfig
+[includeIf "hasconfig:remote.*.url:git@github.com:tribble-ai/**"]
+	path = work.gitconfig
+[includeIf "hasconfig:remote.*.url:ssh://git@github.com/tribble-ai/**"]
+	path = work.gitconfig

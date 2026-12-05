@@ -1,0 +1,7 @@
+# Work identity, included by personal.gitconfig for tribble-ai and
+# alonzotribble remotes.
+[user]
+	name = Alonzo Thomas
+	email = alonzo.thomas@tribble.ai
+[core]
+	sshCommand = ssh -o IdentitiesOnly=yes -i ~/.ssh/tribble-github

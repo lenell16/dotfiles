@@ -1,0 +1,30 @@
+[Ss]cratch/
+[Ss]cratch
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+*~
+*.swp
+*.swo
+.cursor/rules/personal
+.cursor/research
+.cursor/plan
+.cursor/commands/task-*
+.ai
+Thumbs.db
+ehthumbs.db
+Desktop.ini

@@ -1,0 +1,30 @@
+# ZoBookPro's global CLIs. mise bootstrap copies this to
+# ~/.config/mise/conf.d/personal.toml (see mise.toml), so the tools work in
+# every directory. Edit here, then `mise run apply` from bootstrap/. A repo's
+# own mise.toml overrides these versions.
+#
+# Lazy tools install the first time one of their commands runs, like fleet's
+# macos/tools.toml (`mise install --include-lazy` fetches them up front).
+# Ones that every new fish shell runs (fish/config.fish) stay eager.
+#
+# From Homebrew instead (mise.toml): eza (no macOS binaries), git, and 7-Zip's
+# 7zz for yazi's archive previews.
+[tools]
+starship = "latest"
+zoxide = "latest"
+fzf = "latest"
+broot = "latest"
+gh = "latest" # fish switches gh accounts on every cd; git's credential helper uses the shim
+yazi = { version = "latest", lazy = true }  # `y` cds to where yazi left off
+neovim = { version = "latest", lazy = true }
+difftastic = { version = "latest", lazy = true } # git's diff.external, through the shim
+
+node = { version = "24", lazy = true } # Vite+'s node (~/.vite-plus/bin) comes first on PATH
+pnpm = { version = "latest", lazy = true }
+fd = { version = "latest", lazy = true }
+ripgrep = { version = "latest", lazy = true }
+jq = { version = "latest", lazy = true }
+lazygit = { version = "latest", lazy = true }
+yt-dlp = { version = "latest", lazy = true }
+ffmpeg = { version = "latest", lazy = true } # yt-dlp merges formats with it; Nix's yt-dlp bundled its own
+deno = { version = "latest", lazy = true }   # yt-dlp solves YouTube's JS challenges with it (its default runtime)
