@@ -1,0 +1,11 @@
+# Tools for the Tribble repos (DS9, Hyperspanner). mise bootstrap copies this
+# to ~/Developer/repos/github.com/tribble-ai/mise.toml, so it applies to every
+# clone under that folder without adding a file to the team's repos.
+#
+# DS9's positronic-* functions run `func start`, its scripts call `az`, and
+# lcars gets its env from `infisical run`. turbo and grpc-tools come from DS9's
+# own package.json.
+[tools]
+azure-cli = { version = "latest", lazy = true }
+azure-functions-core-tools = { version = "latest", lazy = true } # `func`
+infisical = { version = "latest", lazy = true }

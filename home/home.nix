@@ -68,8 +68,9 @@ in
       # XDG data dirs (for shell integration)
       XDG_DATA_DIRS = "${config.home.profileDirectory}/share:${"\${GHOSTTY_SHELL_INTEGRATION_XDG_DIR:+\$GHOSTTY_SHELL_INTEGRATION_XDG_DIR:}"}$XDG_DATA_DIRS";
 
-      # Make Nix-provided pkg-config files visible to builds (e.g., node-canvas)
-      PKG_CONFIG_PATH = "${config.home.profileDirectory}/lib/pkgconfig:${config.home.profileDirectory}/share/pkgconfig";
+      # Homebrew's native libraries for builds such as node-canvas (declared in
+      # bootstrap/mise.toml)
+      PKG_CONFIG_PATH = "/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig";
 
     };
 
@@ -177,10 +178,6 @@ in
     eza = {
       enable = true; # Modern replacement for ls
       enableFishIntegration = true;
-    };
-
-    jq = {
-      enable = true; # JSON processor
     };
 
     fzf = {
@@ -445,8 +442,11 @@ in
       };
     };
 
+    # Interactive Git terminal UI. Mise installs lazygit (bootstrap/tools.toml);
+    # this only keeps the `lg` fish wrapper, which cds to where lazygit left off.
     lazygit = {
-      enable = true; # Interactive Git terminal UI
+      enable = true;
+      package = null;
     };
 
     # Terminal file manager (package from github:sxyazi/yazi flake via overlay)

@@ -1,0 +1,21 @@
+# ZoBookPro's global CLIs. mise bootstrap copies this to
+# ~/.config/mise/conf.d/personal.toml (see mise.toml), so the tools work in
+# every directory. Edit here, then `mise run apply` from bootstrap/. A repo's
+# own mise.toml overrides these versions.
+#
+# Lazy tools install the first time one of their commands runs, like fleet's
+# macos/tools.toml (`mise install --include-lazy` fetches them up front).
+#
+# Still in Home Manager until step 4, because Home Manager writes their fish
+# setup and config: starship, zoxide, fzf, eza, yazi, neovim, gh, broot,
+# difftastic, direnv.
+[tools]
+node = { version = "24", lazy = true } # Vite+'s node (~/.vite-plus/bin) comes first on PATH
+pnpm = { version = "latest", lazy = true }
+fd = { version = "latest", lazy = true }
+ripgrep = { version = "latest", lazy = true }
+jq = { version = "latest", lazy = true }
+lazygit = { version = "latest", lazy = true }
+yt-dlp = { version = "latest", lazy = true }
+ffmpeg = { version = "latest", lazy = true } # yt-dlp merges formats with it; Nix's yt-dlp bundled its own
+deno = { version = "latest", lazy = true }   # yt-dlp solves YouTube's JS challenges with it (its default runtime)

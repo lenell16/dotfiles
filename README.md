@@ -42,23 +42,23 @@ personal-Mac definition.
 
 Homebrew is done: every formula and cask is declared in
 [`bootstrap/mise.toml`](bootstrap/mise.toml), and nix-darwin no longer runs
-`brew bundle`. This table records the intended ownership for what's still in
-[`home/packages.nix`](home/packages.nix).
+`brew bundle`.
 
-| Intended scope | Tools | Migration notes |
+CLIs are done too, except the ones Home Manager configures:
+
+| Now in | Tools | Notes |
 | --- | --- | --- |
-| Global Mise defaults | Node.js 24, `pnpm`, `fd`, `ripgrep`, `yt-dlp` | Node and pnpm are convenience defaults. Repos can pin their own versions. Check Node's PATH precedence with Vite+ and `yt-dlp`'s FFmpeg dependency when moving them. |
-| Project dependencies | `turbo`, `grpc-tools`, `node-pre-gyp` | Declare in the project's `package.json` where directly needed. Check package scripts and native addon builds before dropping the global copies. |
-| Project Mise tools | Infisical, Azure Functions Core Tools (`func`), Azure CLI (`az`) | Declare in the repos that call them. DS9's `positronic-files` runs `func start`, and its Presenton scripts use `az`. Carry over `application-insights` or `azure-devops` where the workflow uses them. |
-| Removed | Supabase CLI, Atlassian CLI (`acli`) | Removed from Homebrew with their taps. Knowhere pins Supabase in its own `mise.toml`. Add `acli` to a project when a workflow calls for it. |
-| Remove candidate | JDK 21 | Commit `f3eb7d3` added it for general Java development. A search of local project manifests and scripts found no JDK consumer. The shell's `java` is Nix's Zulu 21, `JAVA_HOME` is unset, and macOS `java_home` finds no registered JDK. DataGrip ships its own runtime. Add `java` to a project's Mise config if a build needs it. |
-| Undecided | `uv` | Revisit separately. The current shell resolves the standalone copy in `~/.local/bin`. |
+| [`bootstrap/tools.toml`](bootstrap/tools.toml), linked to `~/.config/mise/conf.d/personal.toml` | Node.js 24, `pnpm`, `fd`, `ripgrep`, `jq`, `lazygit`, `yt-dlp`, `ffmpeg`, `deno` | Global defaults; a repo's own `mise.toml` overrides them. Vite+'s `node` stays first on PATH. `yt-dlp` needs `ffmpeg` to merge formats and `deno` for YouTube's JS challenges (Nix's `yt-dlp` bundled both). Home Manager keeps the `lg` wrapper for lazygit. |
+| [`bootstrap/projects/tribble-ai.toml`](bootstrap/projects/tribble-ai.toml), linked to `~/Developer/repos/github.com/tribble-ai/mise.toml` | Azure CLI (`az`), Azure Functions Core Tools (`func`), Infisical | Applies to every clone under that folder without adding a file to the team's repos. DS9 uses none of the `application-insights` or `azure-devops` extensions, so they're dropped. |
+| Homebrew ([`bootstrap/mise.toml`](bootstrap/mise.toml)) | cairo, pango, pixman, libpng, glib, fontconfig, giflib, pkgconf | Native libraries for node-canvas. `PKG_CONFIG_PATH` points at `/opt/homebrew`. |
+| Project `package.json` | `turbo`, `grpc-tools`, `node-pre-gyp` | DS9 already declares `turbo` and `grpc-tools`; native addons bring `node-pre-gyp`. |
+| Project `mise.toml` | Supabase CLI | Knowhere pins it. |
+| Removed | JDK 21, Atlassian CLI (`acli`), Nix's `curl` | No project used JDK 21 (commit `f3eb7d3` added it for general Java development); add `java` to a project's Mise config if a build needs it. `curl` is macOS's own now. |
+| Unchanged | `uv` | The standalone copy in `~/.local/bin`, outside both Nix and Mise. |
+| Still Nix | starship, zoxide, fzf, eza, yazi, neovim, gh, broot, difftastic, direnv; `any-nix-shell`, `nixd`, `nixfmt`, `nixpkgs-fmt` | Home Manager writes the first group's fish setup and config, so they move with the configs (step 4). The Nix tooling goes when Nix does. |
 
 On ZoBookPro, nix-darwin still owns macOS settings, and Home Manager activates
-Mise in fish. A tracked fragment under
-`~/.config/mise/conf.d/` can hold the portable CLI defaults. A project's
-`mise.toml` can override those versions, and its `package.json` can declare npm
-dependencies.
+Mise in fish.
 
 On fresh fleet Macs, [Fleet Bootstrap](https://github.com/lenell16/fleet/blob/HEAD/docs/bootstrap.md)
 provisions host packages and apps and deploys global Mise tool fragments. Its

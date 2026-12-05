@@ -30,19 +30,41 @@ env = { PATH = "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin:
 
 [bootstrap.hooks]
 post-packages = { description = "install the Workman keyboard layouts if missing", run = 'bash "{{config_root}}/scripts/install-workman.sh"' }
+# Mise won't use a config file it hasn't been told to trust, and can only trust
+# one that exists, so the very first run warns that it's untrusted.
+post-dotfiles = { description = "trust the Tribble folder's mise.toml", run = 'mise trust --quiet "$HOME/Developer/repos/github.com/tribble-ai/mise.toml"' }
+
+# Global CLIs. A [tools] table in this file would only apply inside bootstrap/.
+# Symlinked, so edits to tools.toml take effect without re-applying.
+[dotfiles."~/.config/mise/conf.d/personal.toml"]
+source = "tools.toml"
+mode = "symlink"
+
+# Az, func and Infisical for every clone under the Tribble folder.
+[dotfiles."~/Developer/repos/github.com/tribble-ai/mise.toml"]
+source = "projects/tribble-ai.toml"
+mode = "symlink"
 
 [bootstrap.packages]
 # CLI tools
 "brew:mole" = "latest" # Mac cleaning and optimization tool
 "brew:mas" = "latest"  # Mac App Store CLI
 
-# Native build libraries (node-canvas and other native addons). darwin.nix adds
-# /opt/homebrew's pkgconfig dirs to PKG_CONFIG_PATH.
+# Native build libraries (node-canvas and other native addons). home.nix points
+# PKG_CONFIG_PATH at /opt/homebrew's pkgconfig dirs.
 "brew:openssl@3" = "latest"
 "brew:freetype" = "latest"
 "brew:jpeg" = "latest"
 "brew:librsvg" = "latest"
 "brew:pkgconf" = "latest"
+# node-canvas's set; these used to come from Nix (home/packages.nix).
+"brew:cairo" = "latest"
+"brew:pango" = "latest"
+"brew:pixman" = "latest"
+"brew:libpng" = "latest"
+"brew:glib" = "latest"
+"brew:fontconfig" = "latest"
+"brew:giflib" = "latest"
 "brew:poppler" = "latest" # PDF tools (pdftoppm, pdfinfo)
 
 # Security

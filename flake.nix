@@ -11,9 +11,6 @@
   inputs = {
     # Nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    # Pinned nixpkgs for packages with cache issues (azure-functions-core-tools)
-    # Remove once Hydra catches up with unstable builds
-    nixpkgs-pinned.url = "github:nixos/nixpkgs/8fb5010d08ad6ab155ac5c4c050e3db13dd78b3e";
     # Nix-Darwin
     nix-darwin = {
       url = "github:lnl7/nix-darwin";
@@ -65,7 +62,7 @@
     }@inputs:
     let
       system = "aarch64-darwin";
-      
+
       # CENTRALIZED: Define nixpkgs config once
       nixpkgsConfig = {
         allowUnsupportedSystem = true;
@@ -74,19 +71,21 @@
         allowInsecure = true;
         input-fonts.acceptLicense = true;
       };
-      
+
       # CENTRALIZED: Define overlays once
       overlays = [
         inputs.yazi.overlays.default
         # inputs.neovim-overlay.overlays.default  # Temporarily disabled - incompatible with nixpkgs tree-sitter changes
       ];
-      
+
       # Helper to create nixpkgs with consistent config
-      mkPkgs = system: import inputs.nixpkgs {
-        inherit system overlays;
-        config = nixpkgsConfig;
-      };
-      
+      mkPkgs =
+        system:
+        import inputs.nixpkgs {
+          inherit system overlays;
+          config = nixpkgsConfig;
+        };
+
       # Helper for system-specific outputs (2025 best practice)
       forAllSystems =
         f:
@@ -136,11 +135,11 @@
                 inherit overlays;
                 config = nixpkgsConfig;
               };
-              
+
               home-manager = {
                 users.alonzothomas = import ./home/home.nix;
                 extraSpecialArgs = { inherit inputs system; };
-                useGlobalPkgs = true;  # This ensures HM uses the same pkgs
+                useGlobalPkgs = true; # This ensures HM uses the same pkgs
                 useUserPackages = true;
                 backupFileExtension = "backup";
               };

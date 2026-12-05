@@ -32,17 +32,19 @@ nix develop
 - `flake.nix` — root: inputs, `darwinConfigurations."ZoBookPro"`, shared `mkPkgs` helper
 - `darwin/darwin.nix` — system-level config: hostname, DNS, shells, launchd agents, fonts, sudo Touch ID
 - `darwin/brew.nix` — sets `homebrew.enable = false`; nix-darwin no longer runs `brew bundle`
-- `bootstrap/mise.toml` — mise bootstrap config: all Homebrew formulas and casks. Apply with `mise run apply` from `bootstrap/` (the task supplies Ruby 3 for third-party taps); `mise run upgrade` upgrades them
+- `bootstrap/mise.toml` — mise bootstrap config: all Homebrew formulas and casks, hooks, and the `[dotfiles]` links below. Apply with `mise run apply` from `bootstrap/` (the task supplies Ruby 3 for third-party taps); `mise run upgrade` upgrades them
+- `bootstrap/tools.toml` — global Mise CLIs, symlinked to `~/.config/mise/conf.d/personal.toml` (edits apply immediately)
+- `bootstrap/projects/tribble-ai.toml` — az, func and Infisical, symlinked to `~/Developer/repos/github.com/tribble-ai/mise.toml`
 - `darwin/system-defaults.nix` — macOS preference knobs (Dock, Finder, trackpad, screenshots, etc.)
 - `home/home.nix` — user environment: programs, shell, git, SSH, activation hooks
-- `home/packages.nix` — `home.packages` list (Nix-managed CLI/dev tools)
+- `home/packages.nix` — `home.packages`: only Nix tooling (nixd, nixfmt, any-nix-shell) now
 - `home/aliases.nix` — fish shell aliases, abbreviations, and quick-edit shortcuts (`nhome`, `ndarwin`, etc.)
 
 ## Key Architecture Decisions
 
 **Homebrew is declared in `bootstrap/mise.toml`.** `drs` no longer installs, upgrades or removes Homebrew packages. Never install Homebrew packages imperatively — declare them in `bootstrap/mise.toml` and run `mise run apply`. Don't run `mise bootstrap packages prune` without checking its dry run first.
 
-**Pinned nixpkgs for binary cache.** `nixpkgs-pinned` (commit `8fb5010d...`) is used for `azure-functions-core-tools` and `transmission_4` to get binary cache hits. When adding packages that fail to build from source, consider pinning.
+**CLIs come from Mise.** Global CLIs are in `bootstrap/tools.toml` (symlinked to `~/.config/mise/conf.d/personal.toml`); Tribble's az, func and Infisical are in `bootstrap/projects/tribble-ai.toml` (symlinked to `~/Developer/repos/github.com/tribble-ai/mise.toml`). `home/packages.nix` keeps only Nix tooling. Programs Home Manager configures (starship, zoxide, fzf, eza, yazi, neovim, gh, broot, difftastic, direnv) still come from Nix until their configs move.
 
 **`nix.enable = false`.** Nix daemon is managed by the Determinate Systems installer, not nix-darwin. Do not change this.
 
@@ -56,7 +58,7 @@ SSH routing retains `github.com-personal` and `github.com-work` aliases for lega
 
 ## Adding Packages
 
-- **Nix CLI tools** → `home/packages.nix`
+- **CLI tools** → `bootstrap/tools.toml` (global) or the project's own `mise.toml`
 - **Nix programs with config** → `home/home.nix` under `programs.*`
 - **Homebrew GUI apps (casks)** → `bootstrap/mise.toml` as `"brew-cask:<name>"`
 - **Homebrew CLI tools** → `bootstrap/mise.toml` as `"brew:<name>"`
