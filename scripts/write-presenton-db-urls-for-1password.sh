@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fetch Presenton DATABASE URLs from Azure Key Vault and write a dotenv file for
-# copying into 1Password (DBHub op:// references in home/home.nix).
+# copying into 1Password.
 #
 # Prerequisites: az login
 #
@@ -31,7 +31,7 @@ trap cleanup EXIT
 {
   echo "# Presenton PostgreSQL URLs for 1Password"
   echo "# Copy each value into a 1Password item (field: credential)."
-  echo "# Item titles (match home.nix op:// references):"
+  echo "# Item titles:"
   echo "#   Presenton DB Test | Presenton DB Staging | Presenton DB Prod"
   echo "# DBHub uses postgresql:// (not postgresql+asyncpg://)."
   echo "# Local stack: only when presenton docker compose is up (host port 5433)."

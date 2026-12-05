@@ -37,5 +37,5 @@ fi
 tribble="$HOME/Developer/repos/github.com/tribble-ai/mise.toml"
 [ -e "$tribble" ] && mise trust --quiet "$tribble"
 
-# API keys for fish
-bash "$(dirname "$0")/inject-op-env.sh"
+# API keys for fish. A locked 1Password shouldn't fail the whole apply.
+bash "$(dirname "$0")/inject-op-env.sh" || true

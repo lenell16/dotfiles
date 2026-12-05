@@ -6,5 +6,4 @@ function sysinfo
     echo "Uptime: $(uptime | sed 's/.*up \\([^,]*\\), .*/\\1/')"
     echo "Shell: $SHELL"
     echo "Terminal: $TERM"
-    echo "Nix Version: $(nix --version)"
 end

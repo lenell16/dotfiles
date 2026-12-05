@@ -1,5 +1,5 @@
-# ZoBookPro's git settings. mise bootstrap links this (with work.gitconfig,
-# gitalias.txt and ignore) into ~/.config/git/, and a hook adds
+# ZoBookPro's git settings. mise bootstrap links this (with work.gitconfig
+# and ignore) into ~/.config/git/, and a hook adds
 # `[include] path = personal.gitconfig` to ~/.config/git/config. That file
 # stays a plain one that `gh auth setup-git` and other tools can write to.
 
@@ -33,10 +33,6 @@
 	dlog = -c diff.external=difft log --ext-diff
 	dshow = -c diff.external=difft show --ext-diff
 	ddiff = -c diff.external=difft diff
-
-# GitAlias (github.com/GitAlias/gitalias, rev 7653169), vendored unchanged
-[include]
-	path = gitalias.txt
 
 # Work identity and SSH key for any repo with a remote under the work GitHub
 # user or org

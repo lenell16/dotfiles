@@ -20,7 +20,8 @@ end
 
 # API keys from ~/.config/op/env.fish (written by `mise run apply` or
 # refresh_api_keys)
-load_api_keys
+test -f ~/.config/op/env.fish
+and source ~/.config/op/env.fish
 
 # GitHub CLI: default lenell16; work account if any remote is tribble-ai or
 # alonzotribble. gh-resync-account re-runs the check.
