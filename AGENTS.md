@@ -48,8 +48,7 @@ Removing a package from the config doesn't uninstall it; that takes
 were installed before mise managed them; those need `brew uninstall --cask`.
 
 **CLIs come from Mise.** Global CLIs are in `bootstrap/tools.toml`; Tribble's
-are in `bootstrap/projects/tribble-ai.toml`. git, eza, fish and 7-Zip come
-from Homebrew.
+are in `bootstrap/projects/tribble-ai.toml`. git and fish come from Homebrew.
 
 **User configs are `[dotfiles]` symlinks into `bootstrap/`.** Edit the repo
 file; changes are live. Files other tools write to (`~/.config/git/config`,
