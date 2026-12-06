@@ -204,11 +204,7 @@ content = ""
 
 [bootstrap.packages]
 # CLI tools
-"brew:mole" = "latest" # Mac cleaning and optimization tool
-"brew:mas" = "latest"  # Mac App Store CLI
 "brew:git" = "latest"  # newer than Apple's; replaces Home Manager's
-"brew:eza" = "latest"  # ls replacement; publishes no macOS binaries for Mise
-"brew:sevenzip" = "latest" # 7zz, for yazi's archive previews (Nix's yazi had 7-Zip with RAR)
 "brew:fish" = "latest"     # the login shell ([bootstrap.user])
 "brew:pam-reattach" = "latest" # Touch ID sudo inside tmux (/etc/pam.d/sudo_local)
 
@@ -233,14 +229,20 @@ content = ""
 "brew:poppler" = "latest" # PDF tools (pdftoppm, pdfinfo)
 
 # Security
+"brew-cask:1password" = "latest"     # Password manager app
 "brew-cask:1password-cli" = "latest" # op at /opt/homebrew/bin/op; scripts look for it there
-"brew-cask:1kc-razer" = "latest"     # Razer keyboard configuration
 
 # System utilities
 "brew-cask:macusb" = "latest"       # Bootable USB installer creator
 "brew-cask:macpacker" = "latest"    # Archive manager
 "brew-cask:marta" = "latest"        # File manager
 "brew-cask:soundsource" = "latest"  # Audio control
+"brew-cask:raycast" = "latest"      # Launcher
+"brew-cask:tailscale-app" = "latest" # VPN (standalone build, a .pkg)
+"brew-cask:rex-app" = "latest"      # Terminal multiplexer with persistent sessions; links the rex CLI
+"brew-cask:mole-app" = "latest"     # Mac cleaner
+"brew-cask:pulse" = "latest"        # Menu bar system monitor
+"brew-cask:navigator" = "latest"    # ZSA keyboard configurator
 # Workman keyboard layout: the cask is gone from Homebrew, so the post-packages
 # hook below installs it from github.com/workman-layout/Workman instead.
 "brew-cask:yaak" = "latest"         # REST, GraphQL and gRPC client
@@ -256,30 +258,42 @@ content = ""
 # Development
 "brew-cask:gitkraken" = "latest"          # Git client
 "brew-cask:gitkraken-cli" = "latest"      # Git CLI client
-"brew-cask:t3-code" = "latest"            # AI coding application
+"brew-cask:t3-code@nightly" = "latest"    # AI coding application (nightly channel)
+"brew-cask:grok-bot" = "latest"            # xAI agent app
+"brew-cask:grok-build-app" = "latest"      # Code editor (formerly Cursor); links cursor and grok-build
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:zed" = "latest"                # Code editor
 "brew-cask:google-chrome" = "latest"      # Browser
+"brew-cask:ladybird" = "latest"           # Browser
 
 # Productivity
 "brew-cask:chatgpt" = "latest"
 "brew-cask:slack" = "latest"
+"brew-cask:notion-calendar" = "latest"
 
 # Media & games
 "brew-cask:nvidia-geforce-now" = "latest" # Game streaming
 "brew-cask:calibre" = "latest"            # E-book management
 "brew-cask:ea" = "latest"                 # EA game launcher
+"brew-cask:epic-games" = "latest"         # Epic Games Launcher
 "brew-cask:steam" = "latest"
 
 # Previously listed in brew.nix but not installed, kept for reference:
-#   casks: opencode-desktop, ollama, visual-studio-code@insiders, cursor,
-#   claude, kap, mpv, runjs, altserver, android-studio,
-#   streamlink-twitch-gui, tableplus, hammerspoon, karabiner-elements, obsidian
-#   brews: worktrunk, rtk
+#   casks: opencode-desktop, ollama, claude, kap, mpv, android-studio,
+#   streamlink-twitch-gui, obsidian
 #
-# Mac App Store apps (not managed; brew.nix's masApps block was commented out):
-#   1Password for Safari (1569813296), Duplicate File Finder (1032755628),
-#   Elmedia Video Player (1044549675), Gemini 2 (1090488118),
-#   Hidden Bar (1452453066), Is This Seat Taken (6747814605),
-#   Reeder (6475002485), Steam Link (1246969117), Surfshark (1437809329),
-#   TestFlight (899247664)
+# Mac App Store apps (not managed; installed by hand). From `mas list`,
+# December 2026; install one with `mas install <id>`:
+#   1Password for Safari  1569813296
+#   AdBlock Pro           1018301773
+#   BUSY                  6738797176
+#   Elmedia Video Player  1044549675
+#   Is This Seat Taken    6747814605
+#   Keymapp               6472865291
+#   Microsoft Excel        462058435
+#   Microsoft Word         462054704
+#   Reeder                6475002485
+#   Screens 5             1663047912
+#   TestFlight             899247664
+# Odin shows in `mas list` with ID 0 (not a real App Store listing, likely a
+# TestFlight or iOS build), so it can't be reinstalled with mas.

@@ -7,8 +7,7 @@
 # macos/tools.toml (`mise install --include-lazy` fetches them up front).
 # Ones that every new fish shell runs (fish/config.fish) stay eager.
 #
-# From Homebrew instead (mise.toml): eza (no macOS binaries), git, and 7-Zip's
-# 7zz for yazi's archive previews.
+# From Homebrew instead (mise.toml): git.
 [tools]
 starship = "latest"
 zoxide = "latest"
@@ -28,3 +27,8 @@ lazygit = { version = "latest", lazy = true }
 yt-dlp = { version = "latest", lazy = true }
 ffmpeg = { version = "latest", lazy = true } # yt-dlp merges formats with it; Nix's yt-dlp bundled its own
 deno = { version = "latest", lazy = true }   # yt-dlp solves YouTube's JS challenges with it (its default runtime)
+grok = { version = "latest", lazy = true }   # Grok Build CLI (xAI)
+mole = { version = "latest", lazy = true }   # `mo`: Mac cleaner CLI (Mole.app is the cask)
+7zip = { version = "latest", lazy = true }   # 7zz, for yazi's archive previews
+eza = { version = "latest", lazy = true }    # ls (fish aliases); macOS builds come from cargo-quickinstall
+mas = { version = "latest", lazy = true }    # Mac App Store CLI (app list at the end of mise.toml)
