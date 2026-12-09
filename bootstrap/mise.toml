@@ -273,6 +273,38 @@ content = ""
 "brew-cask:slack" = "latest"
 "brew-cask:notion-calendar" = "latest"
 
+# Fonts. Homebrew has no casks for the IBM Plex variable versions.
+"brew-cask:font-ibm-plex-sans" = "latest"
+"brew-cask:font-ibm-plex-sans-condensed" = "latest"
+"brew-cask:font-ibm-plex-serif" = "latest"
+"brew-cask:font-ibm-plex-mono" = "latest"
+"brew-cask:font-ibm-plex-math" = "latest"
+"brew-cask:font-ibm-plex-sans-arabic" = "latest"
+"brew-cask:font-ibm-plex-sans-devanagari" = "latest"
+"brew-cask:font-ibm-plex-sans-hebrew" = "latest"
+"brew-cask:font-ibm-plex-sans-thai" = "latest"
+"brew-cask:font-ibm-plex-sans-thai-looped" = "latest"
+"brew-cask:font-ibm-plex-sans-jp" = "latest"
+"brew-cask:font-ibm-plex-sans-kr" = "latest"
+"brew-cask:font-ibm-plex-sans-sc" = "latest"
+"brew-cask:font-ibm-plex-sans-tc" = "latest"
+"brew-cask:font-jetbrains-mono" = "latest"
+"brew-cask:font-fira-code" = "latest"
+"brew-cask:font-fira-sans" = "latest"
+# Disabled: the cask downloads from the multi-GB google/fonts git repo and
+# hangs the apply. Fira Mono Nerd Font below still installs.
+# "brew-cask:font-fira-mono" = "latest"
+"brew-cask:font-geist" = "latest"
+"brew-cask:font-geist-serif" = "latest"
+"brew-cask:font-geist-mono" = "latest"
+"brew-cask:font-geist-pixel" = "latest"
+# Nerd Font versions of the monospaced fonts (Blex Mono is IBM Plex Mono)
+"brew-cask:font-blex-mono-nerd-font" = "latest"
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
+"brew-cask:font-fira-code-nerd-font" = "latest"
+"brew-cask:font-fira-mono-nerd-font" = "latest"
+"brew-cask:font-geist-mono-nerd-font" = "latest"
+
 # Media & games
 "brew-cask:nvidia-geforce-now" = "latest" # Game streaming
 "brew-cask:calibre" = "latest"            # E-book management
