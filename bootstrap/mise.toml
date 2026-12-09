@@ -238,7 +238,6 @@ content = ""
 "brew-cask:macpacker" = "latest"    # Archive manager
 "brew-cask:marta" = "latest"        # File manager
 "brew-cask:soundsource" = "latest"  # Audio control
-"brew-cask:raycast" = "latest"      # Launcher
 "brew-cask:tailscale-app" = "latest" # VPN (standalone build, a .pkg)
 "brew-cask:rex-app" = "latest"      # Terminal multiplexer with persistent sessions; links the rex CLI
 "brew-cask:mole-app" = "latest"     # Mac cleaner
