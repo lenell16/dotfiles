@@ -254,6 +254,7 @@ content = ""
 "brew-cask:saffsanity/sill/sill" = "latest" # Stream windows to iPhone/iPad
 "brew-cask:anomalyco/tap/hex" = "latest"    # Local voice dictation
 "brew-cask:libracoder/kiri/kiri" = "latest" # Container runtime (Linux VM, docker CLI, Compose, buildx); updates itself
+"brew-cask:ampcode/tap/amp@beta" = "latest" # Amp coding agent desktop app (beta); updates itself
 
 # Development
 "brew-cask:gitkraken" = "latest"          # Git client
