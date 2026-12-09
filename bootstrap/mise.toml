@@ -249,6 +249,7 @@ content = ""
 "brew-cask:yaak" = "latest"         # REST, GraphQL and gRPC client
 "brew-cask:conductor" = "latest"    # Parallel Claude Code agents
 "brew-cask:thaw" = "latest"         # Menu bar manager
+"brew-cask:tinycast" = "latest"     # Launcher; updates itself
 
 # Third-party taps (need `mise run apply` for Ruby 3)
 "brew-cask:lab421/tap/forel" = "latest"     # Folder-watching file automation
