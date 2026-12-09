@@ -207,6 +207,7 @@ content = ""
 "brew:git" = "latest"  # newer than Apple's; replaces Home Manager's
 "brew:fish" = "latest"     # the login shell ([bootstrap.user])
 "brew:pam-reattach" = "latest" # Touch ID sudo inside tmux (/etc/pam.d/sudo_local)
+"brew:tmux" = "latest"         # Terminal multiplexer
 
 # Fonts: OpenMono and OpenMono Nerd have no cask yet, so the post-packages
 # hook installs them from github.com/anomalyco/openmono.
