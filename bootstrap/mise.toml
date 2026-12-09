@@ -207,6 +207,7 @@ content = ""
 "brew:git" = "latest"  # newer than Apple's; replaces Home Manager's
 "brew:fish" = "latest"     # the login shell ([bootstrap.user])
 "brew:pam-reattach" = "latest" # Touch ID sudo inside tmux (/etc/pam.d/sudo_local)
+"brew:tmux" = "latest"         # Terminal multiplexer
 
 # Fonts: OpenMono and OpenMono Nerd have no cask yet, so the post-packages
 # hook installs them from github.com/anomalyco/openmono.
@@ -237,7 +238,6 @@ content = ""
 "brew-cask:macpacker" = "latest"    # Archive manager
 "brew-cask:marta" = "latest"        # File manager
 "brew-cask:soundsource" = "latest"  # Audio control
-"brew-cask:raycast" = "latest"      # Launcher
 "brew-cask:tailscale-app" = "latest" # VPN (standalone build, a .pkg)
 "brew-cask:rex-app" = "latest"      # Terminal multiplexer with persistent sessions; links the rex CLI
 "brew-cask:mole-app" = "latest"     # Mac cleaner
@@ -248,12 +248,14 @@ content = ""
 "brew-cask:yaak" = "latest"         # REST, GraphQL and gRPC client
 "brew-cask:conductor" = "latest"    # Parallel Claude Code agents
 "brew-cask:thaw" = "latest"         # Menu bar manager
+"brew-cask:tinycast" = "latest"     # Launcher; updates itself
 
 # Third-party taps (need `mise run apply` for Ruby 3)
 "brew-cask:lab421/tap/forel" = "latest"     # Folder-watching file automation
 "brew-cask:saffsanity/sill/sill" = "latest" # Stream windows to iPhone/iPad
 "brew-cask:anomalyco/tap/hex" = "latest"    # Local voice dictation
 "brew-cask:libracoder/kiri/kiri" = "latest" # Container runtime (Linux VM, docker CLI, Compose, buildx); updates itself
+"brew-cask:ampcode/tap/amp@beta" = "latest" # Amp coding agent desktop app (beta); updates itself
 
 # Development
 "brew-cask:gitkraken" = "latest"          # Git client
