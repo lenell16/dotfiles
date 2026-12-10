@@ -263,6 +263,7 @@ content = ""
 "brew-cask:t3-code@nightly" = "latest"    # AI coding application (nightly channel)
 "brew-cask:grok-bot" = "latest"            # xAI agent app
 "brew-cask:grok-build-app" = "latest"      # Code editor (formerly Cursor); links cursor and grok-build
+"brew-cask:antigravity" = "latest"        # Google agent IDE; updates itself (agy CLI is in tools.toml)
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:zed" = "latest"                # Code editor
 "brew-cask:google-chrome" = "latest"      # Browser
