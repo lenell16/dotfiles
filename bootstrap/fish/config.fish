@@ -24,8 +24,40 @@ end
 test -f ~/.config/op/env.fish
 and source ~/.config/op/env.fish
 
+# Drop duplicate PATH entries (macOS path_helper, Cursor and others add the
+# same directories again); the first one wins.
+set -l _dedup
+for _p in $PATH
+    if test -n "$_p"; and not contains -- $_p $_dedup
+        set -a _dedup $_p
+    end
+end
+set -gx PATH $_dedup
+
+# --- Login shells ------------------------------------------------------------
+
+if status is-login; and test -x /opt/homebrew/bin/brew
+    /opt/homebrew/bin/brew shellenv | source
+end
+
+# --- Interactive shells ------------------------------------------------------
+
+status is-interactive; or return
+
+set -g fish_greeting
+set -g fish_color_command blue
+set -g fish_color_param cyan
+set -g fish_color_error red
+set -g fish_color_normal normal
+
+# mise first, so the tools below come from it
+if test -x ~/.local/bin/mise
+    ~/.local/bin/mise activate fish | source
+end
+
 # GitHub CLI: default lenell16; work account if any remote is tribble-ai or
-# alonzotribble. gh-resync-account re-runs the check.
+# alonzotribble. gh-resync-account re-runs the check. After mise, which puts gh
+# on PATH.
 function __dotfiles_gh_autoswitch_apply
     set -l top $argv[1]
     if test -z "$top"
@@ -57,38 +89,7 @@ function __dotfiles_gh_on_pwd --on-variable PWD
     __dotfiles_gh_autoswitch
 end
 
-__dotfiles_gh_autoswitch
-
-# Drop duplicate PATH entries (macOS path_helper, Cursor and others add the
-# same directories again); the first one wins.
-set -l _dedup
-for _p in $PATH
-    if test -n "$_p"; and not contains -- $_p $_dedup
-        set -a _dedup $_p
-    end
-end
-set -gx PATH $_dedup
-
-# --- Login shells ------------------------------------------------------------
-
-if status is-login; and test -x /opt/homebrew/bin/brew
-    /opt/homebrew/bin/brew shellenv | source
-end
-
-# --- Interactive shells ------------------------------------------------------
-
-status is-interactive; or return
-
-set -g fish_greeting
-set -g fish_color_command blue
-set -g fish_color_param cyan
-set -g fish_color_error red
-set -g fish_color_normal normal
-
-# mise first, so the tools below come from it
-if test -x ~/.local/bin/mise
-    ~/.local/bin/mise activate fish | source
-end
+command -q gh; and __dotfiles_gh_autoswitch
 
 command -q starship; and test "$TERM" != dumb; and starship init fish | source
 command -q zoxide; and zoxide init fish --cmd j | source
